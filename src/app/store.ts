@@ -1,5 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { authApi } from '../features/auth/api/authApi';
+import { sportsDbApi } from '../features/discover/api/sportsDbApi';
 import { appStorage } from '../shared/utils/storage';
 import { createSlicePersister } from './persistence';
 import { rootReducer, type RootState } from './rootReducer';
@@ -12,7 +13,7 @@ export function setupStore(preloadedState?: Partial<RootState>) {
     reducer: rootReducer,
     preloadedState,
     middleware: getDefaultMiddleware =>
-      getDefaultMiddleware().concat(authApi.middleware),
+      getDefaultMiddleware().concat(authApi.middleware, sportsDbApi.middleware),
   });
 }
 
