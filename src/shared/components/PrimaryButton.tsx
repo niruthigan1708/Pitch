@@ -1,32 +1,52 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { AppIcon, type FeatherIconName } from './AppIcon';
 import { AppText } from './AppText';
+
+type ButtonVariant = 'primary' | 'outline' | 'danger';
 
 interface PrimaryButtonProps {
   label: string;
   onPress: () => void;
   icon?: FeatherIconName;
+  variant?: ButtonVariant;
   disabled?: boolean;
+  loading?: boolean;
   accessibilityHint?: string;
+  testID?: string;
 }
 
 export function PrimaryButton({
   label,
   onPress,
   icon,
+  variant = 'primary',
   disabled = false,
+  loading = false,
   accessibilityHint,
+  testID,
 }: PrimaryButtonProps) {
   const theme = useTheme();
+  const isDisabled = disabled || loading;
+
+  const background =
+    variant === 'primary'
+      ? theme.colors.primary
+      : variant === 'danger'
+      ? theme.colors.danger
+      : 'transparent';
+  const foreground =
+    variant === 'outline' ? theme.colors.primary : theme.colors.onPrimary;
+
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      disabled={isDisabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
@@ -34,20 +54,20 @@ export function PrimaryButton({
           minHeight: theme.minTouchTarget,
           paddingHorizontal: theme.spacing.xl,
           borderRadius: theme.radius.md,
-          backgroundColor: theme.colors.primary,
-          opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
+          backgroundColor: background,
+          borderColor: theme.colors.primary,
+          borderWidth: variant === 'outline' ? 1.5 : 0,
+          opacity: isDisabled ? 0.6 : pressed ? 0.85 : 1,
         },
       ]}
     >
       <View style={[styles.row, { gap: theme.spacing.sm }]}>
-        {icon ? (
-          <AppIcon
-            name={icon}
-            size={theme.iconSize.sm}
-            color={theme.colors.onPrimary}
-          />
+        {loading ? (
+          <ActivityIndicator color={foreground} />
+        ) : icon ? (
+          <AppIcon name={icon} size={theme.iconSize.sm} color={foreground} />
         ) : null}
-        <AppText variant="button" color={theme.colors.onPrimary}>
+        <AppText variant="button" color={foreground}>
           {label}
         </AppText>
       </View>

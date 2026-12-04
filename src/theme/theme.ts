@@ -18,7 +18,11 @@ export interface ColorPalette {
   textSecondary: string;
   textMuted: string;
   danger: string;
+  dangerSurface: string;
   success: string;
+  successSurface: string;
+  info: string;
+  infoSurface: string;
   favourite: string;
   tabInactive: string;
 }
@@ -35,7 +39,11 @@ export const lightColors: ColorPalette = {
   textSecondary: '#44483F',
   textMuted: '#72776C',
   danger: '#B3261E',
+  dangerSurface: '#FCE8E6',
   success: '#2E7D32',
+  successSurface: '#E6F4EA',
+  info: '#1E5BA8',
+  infoSurface: '#E8F0FB',
   favourite: '#D32F2F',
   tabInactive: '#72776C',
 };
