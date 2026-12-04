@@ -1,0 +1,48 @@
+import React from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
+import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
+import { AppIcon, type FeatherIconName } from '../shared/components/AppIcon';
+import { useTheme } from '../theme/ThemeProvider';
+import { HomeStack } from './HomeStack';
+import type { MainTabParamList } from './types';
+
+const Tab = createBottomTabNavigator<MainTabParamList>();
+
+const TAB_ICONS: Record<keyof MainTabParamList, FeatherIconName> = {
+  Home: 'home',
+  Favourites: 'heart',
+  Profile: 'user',
+};
+
+function renderTabIcon(routeName: keyof MainTabParamList) {
+  return ({ color, size }: { color: string; size: number }) => (
+    <AppIcon name={TAB_ICONS[routeName]} color={color} size={size} />
+  );
+}
+
+export function MainTabs() {
+  const theme = useTheme();
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        tabBarActiveTintColor: theme.colors.primary,
+        tabBarInactiveTintColor: theme.colors.tabInactive,
+        tabBarStyle: {
+          backgroundColor: theme.colors.surface,
+          borderTopColor: theme.colors.border,
+        },
+        tabBarItemStyle: { minHeight: theme.minTouchTarget },
+        tabBarIcon: renderTabIcon(route.name),
+      })}
+    >
+      <Tab.Screen
+        name="Home"
+        component={HomeStack}
+        options={{ headerShown: false }}
+      />
+      <Tab.Screen name="Favourites" component={FavouritesScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+    </Tab.Navigator>
+  );
+}
