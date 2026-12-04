@@ -7,7 +7,8 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { ItemKind } from '../domain/item';
 
 export type AuthStackParamList = {
-  Login: undefined;
+  /** `registeredUsername` is set after a (simulated) registration succeeds. */
+  Login: { registeredUsername?: string } | undefined;
   Register: undefined;
 };
 
