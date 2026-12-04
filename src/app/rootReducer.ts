@@ -1,14 +1,11 @@
 import { combineReducers } from '@reduxjs/toolkit';
+import { authApi } from '../features/auth/api/authApi';
+import { authReducer } from '../features/auth/authSlice';
 
-/**
- * Feature reducers are registered here as each feature is built
- * (auth, cricket API, favourites, diary, ratings, settings).
- * `bootstrap` is a no-op placeholder so the store is valid before then.
- */
-const bootstrap = (state: { ready: boolean } = { ready: true }) => state;
-
+/** Feature reducers are registered here as each feature is built. */
 export const rootReducer = combineReducers({
-  bootstrap,
+  auth: authReducer,
+  [authApi.reducerPath]: authApi.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
+import { authApi } from '../features/auth/api/authApi';
 import { appStorage } from '../shared/utils/storage';
 import { createSlicePersister } from './persistence';
 import { rootReducer, type RootState } from './rootReducer';
@@ -10,6 +11,8 @@ export function setupStore(preloadedState?: Partial<RootState>) {
   return configureStore({
     reducer: rootReducer,
     preloadedState,
+    middleware: getDefaultMiddleware =>
+      getDefaultMiddleware().concat(authApi.middleware),
   });
 }
 
