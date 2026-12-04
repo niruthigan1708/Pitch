@@ -1,43 +1,88 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../app/hooks';
+import type { CatalogItem, ItemKind } from '../../../domain/item';
 import type { HomeStackScreenProps } from '../../../navigation/types';
 import { AppText } from '../../../shared/components/AppText';
-import { PlaceholderContent } from '../../../shared/components/PlaceholderContent';
-import { PrimaryButton } from '../../../shared/components/PrimaryButton';
-import { Screen } from '../../../shared/components/Screen';
+import {
+  SegmentedControl,
+  type SegmentOption,
+} from '../../../shared/components/SegmentedControl';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { selectCurrentUser } from '../../auth/authSlice';
+import {
+  GroundsList,
+  PlayersList,
+  TeamsList,
+} from '../components/SegmentLists';
+import { KIND_META } from '../kindMeta';
 
 type Props = HomeStackScreenProps<'HomeList'>;
 
-/** Cricket list with Players / Teams / Grounds arrives in Stage 3. */
+const SEGMENTS: readonly SegmentOption<ItemKind>[] = (
+  ['player', 'team', 'ground'] as const
+).map(kind => ({
+  value: kind,
+  label: KIND_META[kind].plural,
+  icon: KIND_META[kind].icon,
+}));
+
 export function HomeListScreen({ navigation }: Props) {
   const theme = useTheme();
   const user = useAppSelector(selectCurrentUser);
   const firstName = user?.firstName || user?.username || 'there';
+  const [segment, setSegment] = useState<ItemKind>('player');
+
+  // Pass only the ID and kind: Details loads its own data.
+  const openDetails = useCallback(
+    (item: CatalogItem) =>
+      navigation.navigate('Details', { id: item.id, kind: item.kind }),
+    [navigation],
+  );
 
   return (
-    <Screen edges={['left', 'right']}>
-      <View style={{ gap: theme.spacing.xs }}>
-        <AppText variant="title">Welcome, {firstName}</AppText>
-        <AppText color={theme.colors.textSecondary}>
-          Discover cricket players, teams and grounds.
-        </AppText>
-      </View>
-      <PlaceholderContent
-        icon="compass"
-        title="Discover"
-        message="Players, teams and grounds will appear here."
+    <SafeAreaView
+      edges={['left', 'right']}
+      style={[styles.root, { backgroundColor: theme.colors.background }]}
+    >
+      <View
+        style={[
+          styles.header,
+          {
+            paddingHorizontal: theme.spacing.lg,
+            paddingTop: theme.spacing.lg,
+            paddingBottom: theme.spacing.sm,
+            gap: theme.spacing.md,
+          },
+        ]}
       >
-        <PrimaryButton
-          label="Open sample details"
-          icon="chevron-right"
-          onPress={() =>
-            navigation.navigate('Details', { id: 'sample', kind: 'player' })
-          }
+        <View style={{ gap: theme.spacing.xxs }}>
+          <AppText variant="title">Welcome, {firstName}</AppText>
+          <AppText color={theme.colors.textSecondary}>
+            Discover IPL players, teams and grounds.
+          </AppText>
+        </View>
+        <SegmentedControl
+          accessibilityLabel="Choose what to browse"
+          options={SEGMENTS}
+          value={segment}
+          onChange={setSegment}
         />
-      </PlaceholderContent>
-    </Screen>
+      </View>
+      {/* Only the visible segment is mounted, so only it calls the API. */}
+      {segment === 'player' ? (
+        <PlayersList onPressItem={openDetails} />
+      ) : segment === 'team' ? (
+        <TeamsList onPressItem={openDetails} />
+      ) : (
+        <GroundsList onPressItem={openDetails} />
+      )}
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  header: { width: '100%', maxWidth: 960, alignSelf: 'center' },
+});

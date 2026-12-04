@@ -23,6 +23,8 @@ export interface ColorPalette {
   successSurface: string;
   info: string;
   infoSurface: string;
+  warning: string;
+  warningSurface: string;
   favourite: string;
   tabInactive: string;
 }
@@ -44,6 +46,8 @@ export const lightColors: ColorPalette = {
   successSurface: '#E6F4EA',
   info: '#1E5BA8',
   infoSurface: '#E8F0FB',
+  warning: '#8A5300',
+  warningSurface: '#FFF3DC',
   favourite: '#D32F2F',
   tabInactive: '#72776C',
 };
