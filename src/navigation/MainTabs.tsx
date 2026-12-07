@@ -1,9 +1,9 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
 import { AppIcon, type FeatherIconName } from '../shared/components/AppIcon';
 import { useTheme } from '../theme/ThemeProvider';
+import { FavouritesStack } from './FavouritesStack';
 import { HomeStack } from './HomeStack';
 import type { MainTabParamList } from './types';
 
@@ -41,7 +41,11 @@ export function MainTabs() {
         component={HomeStack}
         options={{ headerShown: false }}
       />
-      <Tab.Screen name="Favourites" component={FavouritesScreen} />
+      <Tab.Screen
+        name="Favourites"
+        component={FavouritesStack}
+        options={{ headerShown: false }}
+      />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

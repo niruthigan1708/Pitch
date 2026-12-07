@@ -12,6 +12,8 @@ interface StatusViewProps {
   title: string;
   message?: string;
   actionLabel?: string;
+  /** Icon on the action button; defaults to a retry arrow. */
+  actionIcon?: FeatherIconName;
   onAction?: () => void;
 }
 
@@ -22,6 +24,7 @@ export function StatusView({
   title,
   message,
   actionLabel,
+  actionIcon = 'refresh-cw',
   onAction,
 }: StatusViewProps) {
   const theme = useTheme();
@@ -53,7 +56,7 @@ export function StatusView({
       {actionLabel && onAction ? (
         <PrimaryButton
           label={actionLabel}
-          icon="refresh-cw"
+          icon={actionIcon}
           onPress={onAction}
         />
       ) : null}

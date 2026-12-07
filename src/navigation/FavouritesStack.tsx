@@ -1,0 +1,25 @@
+import React from 'react';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { KIND_META } from '../features/discover/kindMeta';
+import { DetailsScreen } from '../features/discover/screens/DetailsScreen';
+import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
+import type { FavouritesStackParamList } from './types';
+
+const Stack = createNativeStackNavigator<FavouritesStackParamList>();
+
+export function FavouritesStack() {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen
+        name="FavouritesList"
+        component={FavouritesScreen}
+        options={{ title: 'Favourites' }}
+      />
+      <Stack.Screen
+        name="Details"
+        component={DetailsScreen}
+        options={({ route }) => ({ title: KIND_META[route.params.kind].title })}
+      />
+    </Stack.Navigator>
+  );
+}

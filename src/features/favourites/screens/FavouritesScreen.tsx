@@ -1,16 +1,141 @@
-import React from 'react';
-import { PlaceholderContent } from '../../../shared/components/PlaceholderContent';
-import { Screen } from '../../../shared/components/Screen';
+import React, { useCallback, useMemo, useState } from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppSelector } from '../../../app/hooks';
+import {
+  countByKind,
+  filterFavourites,
+  type Favourite,
+  type FavouriteFilter,
+} from '../../../domain/favourites/favourites';
+import type { ItemSummary } from '../../../domain/item';
+import type { FavouritesStackScreenProps } from '../../../navigation/types';
+import { AppText } from '../../../shared/components/AppText';
+import {
+  SegmentedControl,
+  type SegmentOption,
+} from '../../../shared/components/SegmentedControl';
+import { StatusView } from '../../../shared/components/StatusView';
+import { useTheme } from '../../../theme/ThemeProvider';
+import { ItemCard } from '../../discover/components/ItemCard';
+import { KIND_META } from '../../discover/kindMeta';
+import { selectFavourites } from '../favouritesSlice';
 
-/** Stage 1 placeholder. Persisted favourites list arrives in Stage 4. */
-export function FavouritesScreen() {
-  return (
-    <Screen edges={['left', 'right']}>
-      <PlaceholderContent
-        icon="heart"
-        title="Favourites"
-        message="Items you favourite will be listed here."
+type Props = FavouritesStackScreenProps<'FavouritesList'>;
+
+const FILTERS: readonly SegmentOption<FavouriteFilter>[] = [
+  { value: 'all', label: 'All' },
+  { value: 'player', label: KIND_META.player.plural },
+  { value: 'team', label: KIND_META.team.plural },
+  { value: 'ground', label: KIND_META.ground.plural },
+];
+
+function summaryLine(count: number): string {
+  return count === 1 ? '1 favourite' : `${count} favourites`;
+}
+
+/** Saved favourites; works fully offline because each one stores its own card data. */
+export function FavouritesScreen({ navigation }: Props) {
+  const theme = useTheme();
+  const favourites = useAppSelector(selectFavourites);
+  const [filter, setFilter] = useState<FavouriteFilter>('all');
+
+  const visible = useMemo(
+    () => filterFavourites(favourites, filter),
+    [favourites, filter],
+  );
+  const counts = useMemo(() => countByKind(favourites), [favourites]);
+
+  const openDetails = useCallback(
+    (item: ItemSummary) =>
+      navigation.navigate('Details', { id: item.id, kind: item.kind }),
+    [navigation],
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: Favourite }) => (
+      <View style={{ paddingVertical: theme.spacing.xs }}>
+        <ItemCard item={item} onPress={openDetails} />
+      </View>
+    ),
+    [openDetails, theme.spacing.xs],
+  );
+
+  if (favourites.length === 0) {
+    return (
+      <SafeAreaView
+        edges={['left', 'right']}
+        style={[styles.root, { backgroundColor: theme.colors.background }]}
+      >
+        <StatusView
+          icon="heart"
+          title="No favourites yet"
+          message="Tap the heart on any player, team or ground to save it here. Favourites stay on this device, even offline."
+          actionLabel="Browse players"
+          actionIcon="search"
+          onAction={() => navigation.navigate('Home', { screen: 'HomeList' })}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  const filteredEmpty =
+    filter === 'all' ? undefined : (
+      <StatusView
+        icon={KIND_META[filter].icon}
+        title={`No favourite ${KIND_META[filter].plural.toLowerCase()} yet`}
+        message={`Tap the heart on a ${KIND_META[filter].singular} in Discover to add it here.`}
+        actionLabel="Show all favourites"
+        actionIcon="heart"
+        onAction={() => setFilter('all')}
       />
-    </Screen>
+    );
+
+  return (
+    <SafeAreaView
+      edges={['left', 'right']}
+      style={[styles.root, { backgroundColor: theme.colors.background }]}
+    >
+      <View
+        style={[
+          styles.header,
+          {
+            paddingHorizontal: theme.spacing.lg,
+            paddingTop: theme.spacing.lg,
+            paddingBottom: theme.spacing.sm,
+            gap: theme.spacing.md,
+          },
+        ]}
+      >
+        <AppText color={theme.colors.textSecondary}>
+          {summaryLine(counts.all)} · saved on this device
+        </AppText>
+        <SegmentedControl
+          accessibilityLabel="Filter favourites"
+          options={FILTERS}
+          value={filter}
+          onChange={setFilter}
+        />
+      </View>
+      <FlatList
+        data={visible}
+        keyExtractor={item => item.key}
+        renderItem={renderItem}
+        ListEmptyComponent={filteredEmpty}
+        contentContainerStyle={[
+          styles.list,
+          {
+            paddingHorizontal: theme.spacing.lg,
+            paddingBottom: theme.spacing.xl,
+          },
+        ]}
+      />
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  header: { width: '100%', maxWidth: 960, alignSelf: 'center' },
+  list: { flexGrow: 1, width: '100%', maxWidth: 960, alignSelf: 'center' },
+});
