@@ -50,6 +50,52 @@ export function RemoteImage({
   );
 }
 
+interface WideRemoteImageProps {
+  uri?: string;
+  /** Width / height, e.g. 16 / 9. The image fills the available width. */
+  aspectRatio: number;
+  fallbackIcon: FeatherIconName;
+  resizeMode?: 'cover' | 'contain';
+}
+
+/** Full-width network image (banners, ground photos) with the same placeholder. */
+export function WideRemoteImage({
+  uri,
+  aspectRatio,
+  fallbackIcon,
+  resizeMode = 'cover',
+}: WideRemoteImageProps) {
+  const theme = useTheme();
+  const [failed, setFailed] = useState(false);
+  const frame: ImageStyle = {
+    width: '100%',
+    aspectRatio,
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.surfaceMuted,
+  };
+
+  if (!uri || failed) {
+    return (
+      <View style={[styles.center, frame]}>
+        <AppIcon
+          name={fallbackIcon}
+          size={theme.iconSize.xl}
+          color={theme.colors.textMuted}
+        />
+      </View>
+    );
+  }
+  return (
+    <Image
+      source={{ uri }}
+      style={frame}
+      resizeMode={resizeMode}
+      onError={() => setFailed(true)}
+      accessibilityIgnoresInvertColors
+    />
+  );
+}
+
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
 });

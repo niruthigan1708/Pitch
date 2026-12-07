@@ -2,6 +2,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { DetailsScreen } from '../features/discover/screens/DetailsScreen';
 import { HomeListScreen } from '../features/discover/screens/HomeListScreen';
+import { KIND_META } from '../features/discover/kindMeta';
 import type { HomeStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
@@ -17,7 +18,7 @@ export function HomeStack() {
       <Stack.Screen
         name="Details"
         component={DetailsScreen}
-        options={{ title: 'Details' }}
+        options={({ route }) => ({ title: KIND_META[route.params.kind].title })}
       />
     </Stack.Navigator>
   );

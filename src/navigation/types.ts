@@ -12,14 +12,23 @@ export type AuthStackParamList = {
   Register: undefined;
 };
 
+/** Details only ever receives the ID and kind; it loads its own data. */
+export type DetailsParams = { id: string; kind: ItemKind };
+
 export type HomeStackParamList = {
   HomeList: undefined;
-  Details: { id: string; kind: ItemKind };
+  Details: DetailsParams;
+};
+
+/** Favourites has its own Details, so Back returns to the Favourites list. */
+export type FavouritesStackParamList = {
+  FavouritesList: undefined;
+  Details: DetailsParams;
 };
 
 export type MainTabParamList = {
   Home: NavigatorScreenParams<HomeStackParamList>;
-  Favourites: undefined;
+  Favourites: NavigatorScreenParams<FavouritesStackParamList>;
   Profile: undefined;
 };
 
@@ -50,3 +59,10 @@ export type HomeStackScreenProps<T extends keyof HomeStackParamList> =
     NativeStackScreenProps<HomeStackParamList, T>,
     MainTabScreenProps<keyof MainTabParamList>
   >;
+
+export type FavouritesStackScreenProps<
+  T extends keyof FavouritesStackParamList,
+> = CompositeScreenProps<
+  NativeStackScreenProps<FavouritesStackParamList, T>,
+  MainTabScreenProps<keyof MainTabParamList>
+>;
