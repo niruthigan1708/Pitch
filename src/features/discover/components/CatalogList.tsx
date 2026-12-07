@@ -6,7 +6,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import type { CatalogItem, ItemKind } from '../../../domain/item';
+import type { CatalogItem, ItemKind, ItemSummary } from '../../../domain/item';
 import {
   failureMessage,
   fallbackMessage,
@@ -36,7 +36,7 @@ export interface CatalogListProps {
   origin?: DataOrigin;
   fallbackReason?: FallbackReason;
   onRetry: () => void;
-  onPressItem: (item: CatalogItem) => void;
+  onPressItem: (item: ItemSummary) => void;
   /** Lazy loading (Players, Grounds). */
   hasMore?: boolean;
   isFetchingMore?: boolean;

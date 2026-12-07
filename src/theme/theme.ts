@@ -26,6 +26,8 @@ export interface ColorPalette {
   warning: string;
   warningSurface: string;
   favourite: string;
+  /** Background of an active (favourited) heart button. */
+  favouriteSurface: string;
   tabInactive: string;
 }
 
@@ -49,6 +51,7 @@ export const lightColors: ColorPalette = {
   warning: '#8A5300',
   warningSurface: '#FFF3DC',
   favourite: '#D32F2F',
+  favouriteSurface: '#FDECEC',
   tabInactive: '#72776C',
 };
 

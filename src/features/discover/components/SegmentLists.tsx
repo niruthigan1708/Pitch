@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import type { CatalogItem } from '../../../domain/item';
+import type { CatalogItem, ItemSummary } from '../../../domain/item';
 import { worstOrigin } from '../../../domain/catalog/fallback';
 import {
   reasonFromError,
@@ -11,7 +11,7 @@ import {
 import { CatalogList } from './CatalogList';
 
 interface SegmentListProps {
-  onPressItem: (item: CatalogItem) => void;
+  onPressItem: (item: ItemSummary) => void;
 }
 
 /** Teams: one API call for all 10 IPL teams. */

@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../app/hooks';
-import type { CatalogItem, ItemKind } from '../../../domain/item';
+import type { ItemKind, ItemSummary } from '../../../domain/item';
 import type { HomeStackScreenProps } from '../../../navigation/types';
 import { AppText } from '../../../shared/components/AppText';
 import {
@@ -36,7 +36,7 @@ export function HomeListScreen({ navigation }: Props) {
 
   // Pass only the ID and kind: Details loads its own data.
   const openDetails = useCallback(
-    (item: CatalogItem) =>
+    (item: ItemSummary) =>
       navigation.navigate('Details', { id: item.id, kind: item.kind }),
     [navigation],
   );
