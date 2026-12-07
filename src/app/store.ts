@@ -1,12 +1,18 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { authApi } from '../features/auth/api/authApi';
+import { rehydrateFavourites } from '../domain/favourites/favourites';
 import { sportsDbApi } from '../features/discover/api/sportsDbApi';
 import { appStorage } from '../shared/utils/storage';
-import { createSlicePersister } from './persistence';
+import { createSlicePersister, type SliceRevivers } from './persistence';
 import { rootReducer, type RootState } from './rootReducer';
 
 /** Slices saved to MMKV and restored on launch (e.g. favourites, diary). */
-const PERSISTED_SLICES: readonly (keyof RootState)[] = [];
+export const PERSISTED_SLICES: readonly (keyof RootState)[] = ['favourites'];
+
+/** Checks each restored slice so bad saved data cannot break the reducers. */
+export const PERSISTED_SLICE_REVIVERS: SliceRevivers<RootState> = {
+  favourites: rehydrateFavourites,
+};
 
 export function setupStore(preloadedState?: Partial<RootState>) {
   return configureStore({
@@ -17,7 +23,11 @@ export function setupStore(preloadedState?: Partial<RootState>) {
   });
 }
 
-const persister = createSlicePersister<RootState>(appStorage, PERSISTED_SLICES);
+const persister = createSlicePersister<RootState>(
+  appStorage,
+  PERSISTED_SLICES,
+  PERSISTED_SLICE_REVIVERS,
+);
 
 export const store = setupStore(persister.load());
 persister.attach(store);

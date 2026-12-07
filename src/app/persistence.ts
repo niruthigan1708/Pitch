@@ -13,10 +13,15 @@ interface PersistableStore<S> {
  * - `load()` reads the saved slices to use as `preloadedState`.
  * - `attach(store)` writes a slice back to storage whenever its reference
  *   changes (Redux slices are immutable, so a reference check is enough).
+ * - `revivers` (optional) check each restored slice, so old or corrupt saved
+ *   data is repaired instead of reaching the reducers.
  */
+export type SliceRevivers<S> = { [K in keyof S]?: (raw: unknown) => S[K] };
+
 export function createSlicePersister<S extends object>(
   storage: KeyValueStorage,
   sliceKeys: readonly (keyof S & string)[],
+  revivers: SliceRevivers<S> = {},
 ) {
   function load(): Partial<S> {
     const restored: Partial<S> = {};
@@ -26,7 +31,9 @@ export function createSlicePersister<S extends object>(
         continue;
       }
       try {
-        restored[key] = JSON.parse(raw) as S[typeof key];
+        const parsed: unknown = JSON.parse(raw);
+        const revive = revivers[key];
+        restored[key] = revive ? revive(parsed) : (parsed as S[typeof key]);
       } catch {
         // Corrupt or outdated data: drop it and fall back to the initial state.
         storage.remove(KEY_PREFIX + key);

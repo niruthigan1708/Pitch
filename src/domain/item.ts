@@ -21,6 +21,8 @@ export interface CatalogItem {
   /** Longer text for cards (truncated) and Details. May be empty. */
   description: string;
   imageUrl?: string;
+  /** Wide team banner for the Details screen (teams only; may be missing). */
+  bannerUrl?: string;
   /** Labelled facts for the Details screen. */
   facts: ItemFact[];
   /**
@@ -33,3 +35,13 @@ export interface CatalogItem {
   /** For teams: their home ground's venue ID. */
   venueId?: string;
 }
+
+/**
+ * The few fields a list card needs. Both a CatalogItem and a saved favourite
+ * are ItemSummaries, so Home and Favourites share the same card.
+ */
+export type ItemSummary = Pick<
+  CatalogItem,
+  'id' | 'kind' | 'title' | 'subtitle' | 'imageUrl'
+> &
+  Partial<Pick<CatalogItem, 'description'>>;
