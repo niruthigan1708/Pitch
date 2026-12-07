@@ -1,6 +1,10 @@
 import type { CatalogItem } from '../../../domain/item';
 import type { KeyValueStorage } from '../../../shared/utils/storage';
-import { cacheKeys, createCatalogCache } from '../api/catalogCache';
+import {
+  CATALOG_CACHE_PREFIX,
+  cacheKeys,
+  createCatalogCache,
+} from '../api/catalogCache';
 
 function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -51,9 +55,9 @@ describe('catalog cache', () => {
       data: [team],
     });
 
-    storage.set('pitch:catalog:v1:teams', '{oops');
+    storage.set(`${CATALOG_CACHE_PREFIX}teams`, '{oops');
     expect(cache.read(cacheKeys.teams)).toBeNull();
-    expect(storage.data.has('pitch:catalog:v1:teams')).toBe(false);
+    expect(storage.data.has(`${CATALOG_CACHE_PREFIX}teams`)).toBe(false);
   });
 
   it('finds an item in cached lists when a details lookup is rate-limited', () => {

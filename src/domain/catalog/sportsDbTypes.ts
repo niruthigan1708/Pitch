@@ -17,6 +17,8 @@ export interface RawTeam {
   strCountry?: Maybe<string>;
   strBadge?: Maybe<string>;
   strLogo?: Maybe<string>;
+  strBanner?: Maybe<string>;
+  strFanart1?: Maybe<string>;
   strDescriptionEN?: Maybe<string>;
 }
 

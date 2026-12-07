@@ -11,8 +11,10 @@ import {
  * On-device cache of API results (MMKV), so lists survive restarts and the
  * app does not re-hit TheSportsDB on every launch. Bump the version when the
  * CatalogItem shape changes so old entries are ignored.
+ * v2: teams gained `bannerUrl`.
  */
-const PREFIX = 'pitch:catalog:v1:';
+export const CATALOG_CACHE_PREFIX = 'pitch:catalog:v2:';
+const PREFIX = CATALOG_CACHE_PREFIX;
 
 export const cacheKeys = {
   teams: 'teams',

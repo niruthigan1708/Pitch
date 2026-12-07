@@ -94,7 +94,7 @@ export function mapPlayer(
       ['Born', formatIsoDate(cleanText(raw.dateBorn))],
       ['Birthplace', cleanText(raw.strBirthLocation)],
       ['Height', cleanText(raw.strHeight)],
-      ['Side', cleanText(raw.strSide)],
+      ['Batting side', cleanText(raw.strSide)],
     ]),
     baseRating: getBaseRating('player', id),
     teamId: squadTeamId ?? cleanId(raw.squadTeamId) ?? cleanId(raw.idTeam),
@@ -122,6 +122,7 @@ export function mapTeam(raw: RawTeam | null | undefined): CatalogItem | null {
     subtitle: joinParts([cleanText(raw.strTeamShort), stadium ?? league]),
     description: cleanText(raw.strDescriptionEN) ?? '',
     imageUrl: cleanUrl(raw.strBadge) ?? cleanUrl(raw.strLogo),
+    bannerUrl: cleanUrl(raw.strBanner) ?? cleanUrl(raw.strFanart1),
     facts: facts([
       ['Short name', cleanText(raw.strTeamShort)],
       ['League', league],
@@ -162,7 +163,7 @@ export function mapVenue(raw: RawVenue | null | undefined): CatalogItem | null {
     description: cleanText(raw.strDescriptionEN) ?? '',
     imageUrl: cleanUrl(raw.strThumb) ?? cleanUrl(raw.strFanart1),
     facts: facts([
-      ['Location', location],
+      ['City', location],
       ['Country', country],
       ['Capacity', capacityText],
       ['Opened', opened ? String(opened) : undefined],

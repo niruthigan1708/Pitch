@@ -6,6 +6,12 @@ import {
   type FetchBaseQueryError,
 } from '@reduxjs/toolkit/query/react';
 import type { CatalogItem, ItemKind } from '../../../domain/item';
+import { resolveItemDetail } from '../../../domain/catalog/detailFallback';
+import {
+  favouriteToCatalogItem,
+  findFavourite,
+  type FavouritesState,
+} from '../../../domain/favourites/favourites';
 import {
   classifyFetchFailure,
   resolveWithFallback,
@@ -131,7 +137,6 @@ function field<T>(raw: unknown, key: string): T | undefined {
 }
 
 const nonEmpty = (items: CatalogItem[]) => items.length > 0;
-const present = (item: CatalogItem | null) => item !== null;
 
 // Resolvers (API → cache → seed) ---------------------------------------------------
 
@@ -197,10 +202,11 @@ function resolveDetail(
   callApi: CallApi,
   kind: ItemKind,
   id: string,
+  favourites?: FavouritesState,
 ): Promise<ResolveResult<CatalogItem | null>> {
   const key = cacheKeys.detail(kind, id);
   const lookup = DETAIL_LOOKUPS[kind];
-  return resolveWithFallback<CatalogItem | null>({
+  return resolveItemDetail({
     now: Date.now(),
     maxAgeMs: CACHE_MAX_AGE_MS,
     readCache: () => catalogCache.read(key),
@@ -220,10 +226,14 @@ function resolveDetail(
       }
       return result;
     },
-    // Rate-limited or offline: use the same item from a cached list, then seed.
-    fallback: () =>
-      catalogCache.findInLists(kind, id) ?? findSeedItem(kind, id) ?? null,
-    isUsable: present,
+    // Rate-limited or offline: the same item from a cached list, then seed,
+    // then the saved favourite.
+    findListed: () => catalogCache.findInLists(kind, id),
+    findSeed: () => findSeedItem(kind, id),
+    findFavourite: () => {
+      const favourite = findFavourite(favourites, kind, id);
+      return favourite ? favouriteToCatalogItem(favourite) : null;
+    },
   });
 }
 
@@ -332,8 +342,14 @@ export const sportsDbApi = createApi({
       CatalogDetailResult,
       { id: string; kind: ItemKind }
     >({
-      queryFn: async ({ id, kind }, _api, _extra, callApi) => {
-        const result = await resolveDetail(callApi, kind, id);
+      queryFn: async ({ id, kind }, api, _extra, callApi) => {
+        const state = api.getState() as { favourites?: FavouritesState };
+        const result = await resolveDetail(
+          callApi,
+          kind,
+          id,
+          state.favourites,
+        );
         if (result.ok && result.value.data) {
           return {
             data: { item: result.value.data, ...originOf(result.value) },
