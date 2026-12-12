@@ -1,97 +1,160 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# PITCH
 
-# Getting Started
+PITCH is a React Native app for IPL cricket fans. You sign in, browse IPL players, teams and grounds, open any item for its details, and save favourites. Each favourite can hold a personal diary of notes and photos, such as a match you watched or a visit to a ground. The app also has a light and a dark theme.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+Data comes from [TheSportsDB](https://www.thesportsdb.com/) (players, teams, grounds) and [DummyJSON](https://dummyjson.com/) (sign-in).
 
-## Step 1: Start Metro
+## Features
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- **Sign in** with form validation (react-hook-form + zod). The session token is kept in the device's secure storage (Keychain / Android Keystore), so you stay signed in after a restart. Log out from Profile.
+- **Discover (Home)**: a Players / Teams / Grounds switch with cards. Each list has loading, error-with-retry and empty states.
+- **Details**: receives only an ID through navigation and loads its own data. It has a favourite toggle.
+- **Favourites**: saved on the device, so they survive closing and reopening the app. Removing a favourite that has diary entries asks for confirmation first.
+- **Diary (twist)**: add, edit and delete notes with an optional photo on any favourite. Photos come from the camera or the gallery and are copied into app storage. Camera permission is handled for granted, denied, blocked (with an Open settings action) and unavailable. Cancelling the picker is not treated as an error.
+- **Offline-friendly data**: API results are cached on the device, and bundled seed data is used if the API is unreachable or rate-limited.
+- **Dark mode (bonus)**: a toggle on Profile, remembered across restarts. Both palettes are contrast-checked in tests.
+- **Accessibility and layout**: Feather icons only, touch targets of at least 48dp, screen-reader labels, and a responsive layout (one column on phones, two on tablets).
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Setup (Windows)
 
-```sh
-# Using npm
+Prerequisites: Node 20 or newer, JDK 17, Android Studio with an Android SDK and an emulator (AVD). See the official [environment setup guide](https://reactnative.dev/docs/set-up-your-environment) (choose "React Native CLI", Windows, Android).
+
+```powershell
+# 1. Install dependencies
+npm install
+
+# 2. Create your .env from the example (the free TheSportsDB test key is 123)
+Copy-Item .env.example .env
+
+# 3. Start an emulator from Android Studio (Device Manager), then start Metro
 npm start
 
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+# 4. In a second terminal: forward Metro's port to the device and build the app
+adb reverse tcp:8081 tcp:8081
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+Sign in with a DummyJSON test user, for example `emilys` / `emilyspass`.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+Tips:
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+- After changing `.env`, restart Metro with `npm start -- --reset-cache`, because values are inlined at build time.
+- If the emulator has no internet (images or API fail), start it with Google DNS: `emulator -avd <your_avd> -dns-server 8.8.8.8`.
+- If the app shows "Unable to load script", run `adb reverse tcp:8081 tcp:8081` again and reload.
 
-```sh
-bundle install
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Starts the Metro bundler |
+| `npm run android` | Builds and installs the debug app on the emulator or device |
+| `npm run ios` | Builds the iOS app (macOS only, not tested) |
+| `npm run lint` | ESLint over the project |
+| `npm run typecheck` | TypeScript type check (`tsc --noEmit`) |
+| `npm test` | Jest unit tests |
+
+### Release APK (Windows)
+
+```powershell
+cd android
+.\gradlew assembleRelease
 ```
 
-Then, and every time you update your native dependencies, run:
+The APK is written to `android\app\build\outputs\apk\release\app-release.apk`. As in the React Native template, the release build is signed with the debug keystore, which is fine for a demo but not for a store upload. Install it with `adb install -r android\app\build\outputs\apk\release\app-release.apk`.
 
-```sh
-bundle exec pod install
+## Architecture
+
+```
+src/
+  app/           store, root reducer, persistence, providers, App root
+  navigation/    auth stack, tabs, Home/Favourites stacks, typed route params
+  domain/        pure TypeScript: types, mappers, rules (no React, fully unit-tested)
+    auth/ catalog/ diary/ favourites/ preferences/
+  features/      one folder per feature: screens, components, api, services, slices
+    auth/ discover/ favourites/ diary/ preferences/ profile/
+  shared/        reusable UI components, config (env), utils (storage)
+  theme/         colour, spacing, typography tokens; light and dark palettes
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+- **Feature folders** keep each feature's screens, components and state together.
+- **Domain layer** (`src/domain`) holds the business rules as pure functions: mapping API responses, cache freshness, the diary cascade when a favourite is removed, photo-picking outcomes, and theme preference restore. Most tests target this layer because it needs no device.
+- **Native code behind services**: Keychain, MMKV, the image picker and the file system are wrapped in small services, so screens and reducers don't call native modules directly, and tests can mock them.
 
-```sh
-# Using npm
-npm run ios
+### Data flow: API, then cache, then seed fallback
 
-# OR using Yarn
-yarn ios
-```
+1. A screen asks RTK Query for data (for example `useGetTeamsQuery`).
+2. The request goes through a rate gate (a short gap between calls and a cool-down after a 429), because the free TheSportsDB key is rate-limited.
+3. A successful response is mapped into the app's own `CatalogItem` type and saved to an MMKV cache with a timestamp.
+4. If the API fails, the app uses a fresh cache entry first, then a stale one, and finally the bundled seed data, so the lists are never empty just because the network or the API is down.
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## State management
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+The app uses **Redux Toolkit** with **RTK Query**.
 
-## Step 3: Modify your app
+- **RTK Query** handles server data: loading, error, retry and caching for each request. Screens just call a hook and get `data`, `isLoading` and `isError` back, with no hand-written loading flags or effects.
+- **Plain Redux slices** handle data that belongs to the user: the session, favourites, diary entries and the theme preference.
+- **Persistence**: the favourites, diary and preferences slices are saved to MMKV (a fast on-device key-value store) whenever they change, and loaded back at start-up. Saved data is checked as it loads, so a corrupt or old value falls back to a safe default instead of crashing.
+- **Secrets**: the auth token is stored in Keychain (encrypted secure storage), never in MMKV.
 
-Now that you have successfully run the app, let's make changes!
+## Key decisions
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+<!-- Write these in your own words. -->
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+### Why React Native CLI instead of Expo
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+_To be written._
 
-## Congratulations! :tada:
+### Why Redux Toolkit with RTK Query
 
-You've successfully run and modified your React Native App. :partying_face:
+_To be written._
 
-### Now what?
+### Why MMKV for persistence and Keychain for the token
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+_To be written._
 
-# Troubleshooting
+### How the diary twist was designed
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+_To be written._
 
-# Learn More
+### Why an API, then cache, then seed fallback
 
-To learn more about React Native, take a look at the following resources:
+_To be written._
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+## Testing
+
+Jest unit tests cover the domain logic and the reducers: auth validation and session restore, API mapping and fallback, favourites, the diary reducer and cascade, photo cleanup, permission outcomes, theme preference, and colour contrast for both palettes. Run them with `npm test`.
+
+## Known limitations
+
+- Register is simulated: DummyJSON does not create real accounts, so only its test users can sign in.
+- Favourites and diary entries are stored per device, not per account. Another user who signs in on the same device sees the same data.
+- TheSportsDB's free key is rate-limited. When limits are hit, the app shows cached or bundled seed data, which may be out of date.
+- Android was tested on an emulator. iOS has not been tested on a device.
+
+## Roadmap
+
+- Custom players and teams
+- Organiser-run auction with team purses
+- Tournaments with manual fixtures
+- Ball-by-ball scoring
+- Scorecards, points table and stats
+- Player profile with batting and bowling style
+- My XI
+- Real multi-user play through our own backend
+
+## Screenshots
+
+Images go in `docs/screenshots/`:
+
+| Screen | File |
+| --- | --- |
+| Login | `docs/screenshots/login.png` |
+| Home | `docs/screenshots/home.png` |
+| Details | `docs/screenshots/details.png` |
+| Favourites | `docs/screenshots/favourites.png` |
+| Diary entry with photo | `docs/screenshots/diary-entry.png` |
+
+<!--
+After adding the images, show them here, for example:
+<img src="docs/screenshots/login.png" width="240" />
+-->
