@@ -4,13 +4,14 @@ import { DiaryEntryScreen } from '../features/diary/screens/DiaryEntryScreen';
 import { DetailsScreen } from '../features/discover/screens/DetailsScreen';
 import { HomeListScreen } from '../features/discover/screens/HomeListScreen';
 import { KIND_META } from '../features/discover/kindMeta';
+import { stackScreenOptions } from './stackScreenOptions';
 import type { HomeStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
 export function HomeStack() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={stackScreenOptions}>
       <Stack.Screen
         name="HomeList"
         component={HomeListScreen}
