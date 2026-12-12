@@ -16,6 +16,7 @@ import { AppText } from '../../../shared/components/AppText';
 import { Notice } from '../../../shared/components/Notice';
 import { RemoteImage } from '../../../shared/components/RemoteImage';
 import { StatusView } from '../../../shared/components/StatusView';
+import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
 import {
   selectMyXi,
@@ -135,10 +136,8 @@ function Stat({
       accessibilityLabel={`${label}: ${value}`}
       style={[
         styles.stat,
+        cardSurface(theme),
         {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radius.lg,
           padding: theme.spacing.md,
           gap: theme.spacing.xxs,
         },
@@ -178,10 +177,11 @@ function XiRow({ player, number, isCaptain, onOpen }: XiRowProps) {
     <View
       style={[
         styles.row,
+        cardSurface(theme),
+        isCaptain
+          ? [styles.captainRow, { borderColor: theme.colors.highlight }]
+          : null,
         {
-          backgroundColor: theme.colors.surface,
-          borderColor: isCaptain ? theme.colors.primary : theme.colors.border,
-          borderRadius: theme.radius.lg,
           paddingRight: theme.spacing.xs,
         },
       ]}
@@ -269,7 +269,7 @@ function IconButton({
           minWidth: theme.minTouchTarget,
           minHeight: theme.minTouchTarget,
           borderRadius: theme.radius.pill,
-          backgroundColor: selected ? theme.colors.primary : 'transparent',
+          backgroundColor: selected ? theme.colors.highlight : 'transparent',
           opacity: pressed ? 0.6 : 1,
         },
       ]}
@@ -277,7 +277,7 @@ function IconButton({
       <AppIcon
         name={icon}
         size={theme.iconSize.md}
-        color={selected ? theme.colors.onPrimary : theme.colors.textMuted}
+        color={selected ? theme.colors.onHighlight : theme.colors.textMuted}
       />
     </Pressable>
   );
@@ -287,8 +287,9 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { width: '100%', maxWidth: 720, alignSelf: 'center' },
   stats: { flexDirection: 'row' },
-  stat: { flex: 1, borderWidth: 1, alignItems: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
+  stat: { flex: 1, alignItems: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  captainRow: { borderWidth: 2 },
   rowBody: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
   iconButton: { alignItems: 'center', justifyContent: 'center' },

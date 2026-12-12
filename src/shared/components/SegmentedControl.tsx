@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { cardSurface } from '../../theme/surfaces';
 import { useTheme } from '../../theme/ThemeProvider';
 import { AppIcon, type FeatherIconName } from './AppIcon';
 import { AppText } from './AppText';
@@ -30,9 +31,8 @@ export function SegmentedControl<T extends string>({
       accessibilityLabel={accessibilityLabel}
       style={[
         styles.track,
+        cardSurface(theme),
         {
-          backgroundColor: theme.colors.surfaceMuted,
-          borderRadius: theme.radius.md,
           padding: theme.spacing.xs,
           gap: theme.spacing.xs,
         },
@@ -54,7 +54,7 @@ export function SegmentedControl<T extends string>({
               styles.segment,
               {
                 minHeight: theme.minTouchTarget,
-                borderRadius: theme.radius.sm,
+                borderRadius: theme.radius.md,
                 gap: theme.spacing.xs,
                 backgroundColor: selected
                   ? theme.colors.primary

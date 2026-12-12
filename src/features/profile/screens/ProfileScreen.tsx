@@ -6,6 +6,7 @@ import { AppIcon } from '../../../shared/components/AppIcon';
 import { AppText } from '../../../shared/components/AppText';
 import { PrimaryButton } from '../../../shared/components/PrimaryButton';
 import { Screen } from '../../../shared/components/Screen';
+import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { selectCurrentUser, signOut } from '../../auth/authSlice';
 import { ThemeToggle } from '../../preferences/components/ThemeToggle';
@@ -70,11 +71,8 @@ export function ProfileScreen() {
 
         <View
           style={[
-            styles.card,
+            cardSurface(theme),
             {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderRadius: theme.radius.lg,
               padding: theme.spacing.lg,
               gap: theme.spacing.md,
             },
@@ -94,11 +92,8 @@ export function ProfileScreen() {
 
         <View
           style={[
-            styles.card,
+            cardSurface(theme),
             {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-              borderRadius: theme.radius.lg,
               paddingHorizontal: theme.spacing.lg,
               paddingVertical: theme.spacing.xs,
             },
@@ -139,7 +134,6 @@ const styles = StyleSheet.create({
   avatarImage: { width: AVATAR_SIZE, height: AVATAR_SIZE },
   center: { alignItems: 'center' },
   textCenter: { textAlign: 'center' },
-  card: { borderWidth: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
 });

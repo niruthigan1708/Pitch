@@ -16,6 +16,7 @@ import {
   WideRemoteImage,
 } from '../../../shared/components/RemoteImage';
 import { StatusView } from '../../../shared/components/StatusView';
+import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { DiarySection } from '../../diary/components/DiarySection';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
@@ -190,11 +191,8 @@ function FactsCard({ facts }: { facts: ItemFact[] }) {
   return (
     <View
       style={[
-        styles.card,
+        cardSurface(theme),
         {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radius.lg,
           paddingHorizontal: theme.spacing.lg,
         },
       ]}
@@ -230,7 +228,6 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
-  card: { borderWidth: 1 },
   factRow: { flexDirection: 'row', alignItems: 'flex-start' },
   factDivider: { borderTopWidth: StyleSheet.hairlineWidth },
   factLabel: { flex: 2 },

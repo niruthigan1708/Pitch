@@ -9,8 +9,9 @@ import {
   type LoginFormValues,
 } from '../../../domain/auth/authSchemas';
 import type { AuthStackScreenProps } from '../../../navigation/types';
-import { AppIcon } from '../../../shared/components/AppIcon';
 import { AppText } from '../../../shared/components/AppText';
+import { HeroHeader } from '../../../shared/components/HeroHeader';
+import { PitchWordmark } from '../../../shared/components/PitchLogo';
 import { FormScreen } from '../../../shared/components/FormScreen';
 import { FormTextField } from '../../../shared/components/FormTextField';
 import { Notice } from '../../../shared/components/Notice';
@@ -22,6 +23,8 @@ import { useLoginMutation } from '../api/authApi';
 import { signIn } from '../authSlice';
 
 type Props = AuthStackScreenProps<'Login'>;
+
+const LOGO_SIZE = 64;
 
 export function LoginScreen({ navigation, route }: Props) {
   const theme = useTheme();
@@ -54,18 +57,29 @@ export function LoginScreen({ navigation, route }: Props) {
   });
 
   return (
-    <FormScreen>
-      <View style={[styles.header, { gap: theme.spacing.sm }]}>
-        <AppIcon
-          name="target"
-          size={theme.iconSize.xl}
-          color={theme.colors.primary}
-        />
-        <AppText variant="display" color={theme.colors.primary}>
-          PITCH
+    <FormScreen
+      header={
+        <HeroHeader underStatusBar overlap={theme.spacing.xxl}>
+          <View
+            style={[
+              styles.header,
+              { gap: theme.spacing.md, paddingTop: theme.spacing.xl },
+            ]}
+          >
+            <PitchWordmark size={LOGO_SIZE} />
+            <AppText color={theme.colors.onHeroMuted} style={styles.center}>
+              Your IPL companion: players, teams, grounds and your own XI.
+            </AppText>
+          </View>
+        </HeroHeader>
+      }
+    >
+      <View style={{ gap: theme.spacing.xxs }}>
+        <AppText variant="title" accessibilityRole="header">
+          Welcome back
         </AppText>
-        <AppText color={theme.colors.textSecondary} style={styles.center}>
-          Sign in to discover cricket players, teams and grounds.
+        <AppText color={theme.colors.textSecondary}>
+          Sign in to continue.
         </AppText>
       </View>
 

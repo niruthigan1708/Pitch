@@ -29,16 +29,29 @@ export interface ColorPalette {
   /** Background of an active (favourited) heart button. */
   favouriteSurface: string;
   tabInactive: string;
+  /** Brand band behind headers, the Home hero and the Login hero. */
+  hero: string;
+  /** The logo tile, one step lighter so it stands out on the hero band. */
+  heroRaised: string;
+  onHero: string;
+  /** Secondary text on the hero band. */
+  onHeroMuted: string;
+  /** Gold accent (the ball in the logo, captain badge, highlights). */
+  highlight: string;
+  onHighlight: string;
+  /** The pitch strip in the logo. */
+  pitchStrip: string;
+  shadow: string;
 }
 
 export const lightColors: ColorPalette = {
-  primary: '#1B5E20',
+  primary: '#166534',
   onPrimary: '#FFFFFF',
   accent: '#C62828',
-  background: '#F6F7F4',
+  background: '#F2F5F0',
   surface: '#FFFFFF',
-  surfaceMuted: '#ECEFE8',
-  border: '#D5D9D0',
+  surfaceMuted: '#E6EDE4',
+  border: '#D8E0D4',
   textPrimary: '#1A1C19',
   textSecondary: '#44483F',
   textMuted: '#72776C',
@@ -53,6 +66,14 @@ export const lightColors: ColorPalette = {
   favourite: '#D32F2F',
   favouriteSurface: '#FDECEC',
   tabInactive: '#72776C',
+  hero: '#0B3D22',
+  heroRaised: '#17603A',
+  onHero: '#FFFFFF',
+  onHeroMuted: '#C9E4D2',
+  highlight: '#F4B400',
+  onHighlight: '#1A1C19',
+  pitchStrip: '#D9C38C',
+  shadow: '#0B1F14',
 };
 
 /**
@@ -82,6 +103,14 @@ export const darkColors: ColorPalette = {
   favourite: '#FF8A80',
   favouriteSurface: '#3D1C1A',
   tabInactive: '#A1A699',
+  hero: '#0E2E1C',
+  heroRaised: '#22573A',
+  onHero: '#F1F5EE',
+  onHeroMuted: '#B9D3C1',
+  highlight: '#F5C542',
+  onHighlight: '#1A1400',
+  pitchStrip: '#C9B27A',
+  shadow: '#000000',
 };
 
 export const spacing = {
@@ -97,18 +126,31 @@ export const spacing = {
 
 export const radius = {
   sm: 6,
-  md: 10,
-  lg: 16,
+  md: 12,
+  lg: 20,
+  xl: 28,
   pill: 999,
 } as const;
 
 export const typography = {
-  display: { fontSize: 32, lineHeight: 38, fontWeight: '800' },
-  title: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
-  subtitle: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
-  body: { fontSize: 15, lineHeight: 21, fontWeight: '400' },
-  caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
-  button: { fontSize: 16, lineHeight: 20, fontWeight: '600' },
+  display: {
+    fontSize: 36,
+    lineHeight: 42,
+    fontWeight: '900',
+    letterSpacing: 2,
+  },
+  title: { fontSize: 24, lineHeight: 30, fontWeight: '800' },
+  subtitle: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
+  body: { fontSize: 15, lineHeight: 22, fontWeight: '400' },
+  caption: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  button: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
+  /** Small all-caps label above headings. */
+  overline: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '800',
+    letterSpacing: 1.5,
+  },
 } as const;
 
 export type TypographyVariant = keyof typeof typography;
@@ -123,6 +165,22 @@ export const iconSize = {
   xl: 48,
 } as const;
 
+/** Soft card shadow; the colour comes from the palette. */
+export const elevation = {
+  card: {
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
+  },
+  raised: {
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 20,
+    elevation: 8,
+  },
+} as const;
+
 export interface Theme {
   dark: boolean;
   colors: ColorPalette;
@@ -130,6 +188,7 @@ export interface Theme {
   radius: typeof radius;
   typography: typeof typography;
   iconSize: typeof iconSize;
+  elevation: typeof elevation;
   minTouchTarget: number;
 }
 
@@ -141,6 +200,7 @@ export function createTheme(colors: ColorPalette, dark = false): Theme {
     radius,
     typography,
     iconSize,
+    elevation,
     minTouchTarget,
   };
 }

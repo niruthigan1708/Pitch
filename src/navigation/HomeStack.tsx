@@ -4,18 +4,25 @@ import { DiaryEntryScreen } from '../features/diary/screens/DiaryEntryScreen';
 import { DetailsScreen } from '../features/discover/screens/DetailsScreen';
 import { HomeListScreen } from '../features/discover/screens/HomeListScreen';
 import { KIND_META } from '../features/discover/kindMeta';
-import { stackScreenOptions } from './stackScreenOptions';
+import {
+  stackScreenOptions,
+  useBrandedHeaderOptions,
+} from './stackScreenOptions';
 import type { HomeStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
 export function HomeStack() {
+  const header = useBrandedHeaderOptions();
   return (
-    <Stack.Navigator screenOptions={stackScreenOptions}>
+    <Stack.Navigator
+      screenOptions={args => ({ ...header, ...stackScreenOptions(args) })}
+    >
       <Stack.Screen
         name="HomeList"
         component={HomeListScreen}
-        options={{ title: 'Discover' }}
+        // The Home hero band replaces the header on this screen.
+        options={{ title: 'Discover', headerShown: false }}
       />
       <Stack.Screen
         name="Details"

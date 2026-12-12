@@ -5,6 +5,8 @@ import { useAppSelector } from '../../../app/hooks';
 import type { ItemKind, ItemSummary } from '../../../domain/item';
 import type { HomeStackScreenProps } from '../../../navigation/types';
 import { AppText } from '../../../shared/components/AppText';
+import { HeroHeader } from '../../../shared/components/HeroHeader';
+import { PitchLogo } from '../../../shared/components/PitchLogo';
 import {
   SegmentedControl,
   type SegmentOption,
@@ -19,6 +21,8 @@ import {
 import { KIND_META } from '../kindMeta';
 
 type Props = HomeStackScreenProps<'HomeList'>;
+
+const HERO_LOGO_SIZE = 56;
 
 const SEGMENTS: readonly SegmentOption<ItemKind>[] = (
   ['player', 'team', 'ground'] as const
@@ -46,23 +50,36 @@ export function HomeListScreen({ navigation }: Props) {
       edges={['left', 'right']}
       style={[styles.root, { backgroundColor: theme.colors.background }]}
     >
+      <HeroHeader underStatusBar overlap={theme.spacing.xl}>
+        <View style={[styles.heroRow, { gap: theme.spacing.lg }]}>
+          <View style={[styles.flex, { gap: theme.spacing.xs }]}>
+            <AppText variant="overline" color={theme.colors.highlight}>
+              DISCOVER
+            </AppText>
+            <AppText
+              variant="title"
+              color={theme.colors.onHero}
+              accessibilityRole="header"
+            >
+              Welcome, {firstName}
+            </AppText>
+            <AppText color={theme.colors.onHeroMuted}>
+              IPL players, teams and grounds in one place.
+            </AppText>
+          </View>
+          <PitchLogo size={HERO_LOGO_SIZE} />
+        </View>
+      </HeroHeader>
       <View
         style={[
           styles.header,
           {
             paddingHorizontal: theme.spacing.lg,
-            paddingTop: theme.spacing.lg,
+            marginTop: -theme.spacing.xl - theme.spacing.md,
             paddingBottom: theme.spacing.sm,
-            gap: theme.spacing.md,
           },
         ]}
       >
-        <View style={{ gap: theme.spacing.xxs }}>
-          <AppText variant="title">Welcome, {firstName}</AppText>
-          <AppText color={theme.colors.textSecondary}>
-            Discover IPL players, teams and grounds.
-          </AppText>
-        </View>
         <SegmentedControl
           accessibilityLabel="Choose what to browse"
           options={SEGMENTS}
@@ -85,4 +102,6 @@ export function HomeListScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: { width: '100%', maxWidth: 960, alignSelf: 'center' },
+  heroRow: { flexDirection: 'row', alignItems: 'center' },
+  flex: { flex: 1 },
 });

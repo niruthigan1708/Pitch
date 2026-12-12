@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { ItemSummary } from '../../../domain/item';
 import { AppText } from '../../../shared/components/AppText';
 import { RemoteImage } from '../../../shared/components/RemoteImage';
+import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { KIND_META } from '../kindMeta';
@@ -27,12 +28,8 @@ function ItemCardComponent({ item, onPress }: ItemCardProps) {
     <View
       style={[
         styles.card,
-        {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radius.lg,
-          paddingRight: theme.spacing.sm,
-        },
+        cardSurface(theme),
+        { paddingRight: theme.spacing.sm },
       ]}
     >
       <Pressable
@@ -94,7 +91,6 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
   },
   body: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   text: { flex: 1 },

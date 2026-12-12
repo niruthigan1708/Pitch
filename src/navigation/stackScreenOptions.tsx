@@ -23,9 +23,22 @@ function HeaderBackButton({ onPress }: { onPress: () => void }) {
         },
       ]}
     >
-      <AppIcon name="arrow-left" color={theme.colors.textPrimary} />
+      <AppIcon name="arrow-left" color={theme.colors.onHero} />
     </Pressable>
   );
+}
+
+/**
+ * Brand-green headers with light text, shared by every stack and the Profile tab.
+ */
+export function useBrandedHeaderOptions() {
+  const theme = useTheme();
+  return {
+    headerStyle: { backgroundColor: theme.colors.hero },
+    headerTintColor: theme.colors.onHero,
+    headerTitleStyle: { fontWeight: '800' as const },
+    headerShadowVisible: false,
+  };
 }
 
 interface StackOptionsArgs {

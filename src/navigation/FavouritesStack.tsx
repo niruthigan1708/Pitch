@@ -4,14 +4,20 @@ import { KIND_META } from '../features/discover/kindMeta';
 import { DiaryEntryScreen } from '../features/diary/screens/DiaryEntryScreen';
 import { DetailsScreen } from '../features/discover/screens/DetailsScreen';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
-import { stackScreenOptions } from './stackScreenOptions';
+import {
+  stackScreenOptions,
+  useBrandedHeaderOptions,
+} from './stackScreenOptions';
 import type { FavouritesStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<FavouritesStackParamList>();
 
 export function FavouritesStack() {
+  const header = useBrandedHeaderOptions();
   return (
-    <Stack.Navigator screenOptions={stackScreenOptions}>
+    <Stack.Navigator
+      screenOptions={args => ({ ...header, ...stackScreenOptions(args) })}
+    >
       <Stack.Screen
         name="FavouritesList"
         component={FavouritesScreen}

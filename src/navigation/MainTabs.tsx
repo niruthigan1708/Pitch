@@ -6,6 +6,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { FavouritesStack } from './FavouritesStack';
 import { HomeStack } from './HomeStack';
 import { MyXiStack } from './MyXiStack';
+import { useBrandedHeaderOptions } from './stackScreenOptions';
 import type { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -25,9 +26,12 @@ function renderTabIcon(routeName: keyof MainTabParamList) {
 
 export function MainTabs() {
   const theme = useTheme();
+  const header = useBrandedHeaderOptions();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
+        ...header,
+        tabBarLabelStyle: { fontWeight: '700' },
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.tabInactive,
         tabBarStyle: {

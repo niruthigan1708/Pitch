@@ -11,6 +11,7 @@ import { AppIcon } from '../../../shared/components/AppIcon';
 import { AppText } from '../../../shared/components/AppText';
 import { LocalPhoto } from '../../../shared/components/LocalPhoto';
 import { PrimaryButton } from '../../../shared/components/PrimaryButton';
+import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { KIND_META } from '../../discover/kindMeta';
 import { selectIsFavourite } from '../../favourites/favouritesSlice';
@@ -98,10 +99,8 @@ function DiaryEntryCard({
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
+        cardSurface(theme),
         {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radius.lg,
           padding: theme.spacing.md,
           gap: theme.spacing.md,
           minHeight: theme.minTouchTarget,
@@ -124,6 +123,6 @@ function DiaryEntryCard({
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
+  card: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
 });

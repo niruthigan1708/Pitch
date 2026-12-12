@@ -4,14 +4,20 @@ import { KIND_META } from '../features/discover/kindMeta';
 import { DiaryEntryScreen } from '../features/diary/screens/DiaryEntryScreen';
 import { DetailsScreen } from '../features/discover/screens/DetailsScreen';
 import { MyXiScreen } from '../features/myXi/screens/MyXiScreen';
-import { stackScreenOptions } from './stackScreenOptions';
+import {
+  stackScreenOptions,
+  useBrandedHeaderOptions,
+} from './stackScreenOptions';
 import type { MyXiStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<MyXiStackParamList>();
 
 export function MyXiStack() {
+  const header = useBrandedHeaderOptions();
   return (
-    <Stack.Navigator screenOptions={stackScreenOptions}>
+    <Stack.Navigator
+      screenOptions={args => ({ ...header, ...stackScreenOptions(args) })}
+    >
       <Stack.Screen
         name="MyXiList"
         component={MyXiScreen}

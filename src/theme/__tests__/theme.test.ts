@@ -44,6 +44,10 @@ describe('palette contrast (WCAG)', () => {
     ['favourite', 'favouriteSurface', 3],
     ['favourite', 'surface', 3],
     ['tabInactive', 'surface', 3],
+    ['onHero', 'hero', 4.5],
+    ['onHeroMuted', 'hero', 4.5],
+    ['onHighlight', 'highlight', 4.5],
+    ['highlight', 'hero', 3],
   ];
 
   for (const [name, palette] of [
