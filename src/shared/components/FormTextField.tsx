@@ -16,12 +16,15 @@ interface FormTextFieldProps
   error?: string;
   /** Renders a password field with a show/hide toggle. */
   secure?: boolean;
+  /** Lets a form move focus here (e.g. from the previous field's "Next" key). */
+  inputRef?: React.Ref<React.ComponentRef<typeof TextInput>>;
 }
 
 export function FormTextField({
   label,
   error,
   secure = false,
+  inputRef,
   ...inputProps
 }: FormTextFieldProps) {
   const theme = useTheme();
@@ -52,6 +55,7 @@ export function FormTextField({
       >
         <TextInput
           {...inputProps}
+          ref={inputRef}
           accessibilityLabel={label}
           accessibilityHint={error}
           secureTextEntry={secure && hidden}

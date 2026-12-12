@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { StyleSheet, View, type TextInput } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAppDispatch } from '../../../app/hooks';
@@ -29,6 +29,7 @@ export function LoginScreen({ navigation, route }: Props) {
   const [login] = useLoginMutation();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const registeredUsername = route.params?.registeredUsername;
+  const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const {
     control,
@@ -88,6 +89,8 @@ export function LoginScreen({ navigation, route }: Props) {
             autoComplete="username"
             textContentType="username"
             returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => passwordRef.current?.focus()}
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
@@ -103,6 +106,7 @@ export function LoginScreen({ navigation, route }: Props) {
             label="Password"
             placeholder="Your password"
             secure
+            inputRef={passwordRef}
             autoCapitalize="none"
             autoComplete="password"
             textContentType="password"
