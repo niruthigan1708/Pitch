@@ -6,6 +6,7 @@ import {
   planFavouriteRemoval,
   type DiaryEntry,
 } from '../../domain/diary/diary';
+import { clampToToday, type IsoDay } from '../../domain/diary/diaryDate';
 import type { FavouriteKey } from '../../domain/favourites/favourites';
 import type { ItemKind } from '../../domain/item';
 import { removeFavourite } from '../favourites/favouritesSlice';
@@ -25,6 +26,8 @@ export interface SaveDiaryEntryArgs {
   /** Set when editing an existing entry. */
   entryId?: string;
   text: string;
+  /** The day the entry is about. */
+  date: IsoDay;
   photoChange: PhotoChange;
 }
 
@@ -66,6 +69,8 @@ export const saveDiaryEntry = createAppThunk(
       itemKey: args.itemKey,
       text: args.text.trim(),
       ...(photo ? { photo } : {}),
+      // Never in the future: the calendar blocks it, and this guards the data.
+      date: clampToToday(args.date, now),
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     };
@@ -93,7 +98,10 @@ export const deleteDiaryEntry = createAppThunk(
  */
 export const removeFavouriteWithDiary = createAppThunk(
   'favourites/removeWithDiary',
-  async ({ kind, id }: { kind: ItemKind; id: string }, { getState, dispatch }) => {
+  async (
+    { kind, id }: { kind: ItemKind; id: string },
+    { getState, dispatch },
+  ) => {
     const plan = planFavouriteRemoval(getState().diary, kind, id);
     dispatch(removeFavourite({ kind, id }));
     if (plan.entryIds.length > 0) {

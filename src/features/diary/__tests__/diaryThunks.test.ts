@@ -60,6 +60,7 @@ describe('diary thunks', () => {
         saveDiaryEntry({
           itemKey: 'player:34170751',
           text: '  Lovely cover drive  ',
+          date: '2026-12-01',
           photoChange: { type: 'replace', sourceUri: 'file:///cache/pick.jpg' },
         }),
       )
@@ -78,6 +79,7 @@ describe('diary thunks', () => {
         saveDiaryEntry({
           itemKey: 'player:34170751',
           text: 'Day one',
+          date: '2026-12-01',
           photoChange: { type: 'replace', sourceUri: 'file:///cache/1.jpg' },
         }),
       )
@@ -91,6 +93,7 @@ describe('diary thunks', () => {
           itemKey: 'player:34170751',
           entryId: first.id,
           text: 'Day one, edited',
+          date: '2026-12-01',
           photoChange: { type: 'keep' },
         }),
       )
@@ -105,6 +108,7 @@ describe('diary thunks', () => {
           itemKey: 'player:34170751',
           entryId: first.id,
           text: 'Day one',
+          date: '2026-12-01',
           photoChange: { type: 'replace', sourceUri: 'file:///cache/2.png' },
         }),
       )
@@ -118,6 +122,7 @@ describe('diary thunks', () => {
           itemKey: 'player:34170751',
           entryId: first.id,
           text: 'Day one',
+          date: '2026-12-01',
           photoChange: { type: 'remove' },
         }),
       )
@@ -133,6 +138,7 @@ describe('diary thunks', () => {
         saveDiaryEntry({
           itemKey: 'player:34170751',
           text: 'To delete',
+          date: '2026-12-01',
           photoChange: { type: 'replace', sourceUri: 'file:///cache/x.jpg' },
         }),
       )
@@ -153,6 +159,7 @@ describe('diary thunks', () => {
         saveDiaryEntry({
           itemKey: 'player:34170751',
           text: 'Entry',
+          date: '2026-12-01',
           photoChange: { type: 'replace', sourceUri },
         }),
       );
@@ -162,6 +169,7 @@ describe('diary thunks', () => {
         saveDiaryEntry({
           itemKey: 'team:1',
           text: 'Other item',
+          date: '2026-12-01',
           photoChange: { type: 'replace', sourceUri: 'file:///cache/c.jpg' },
         }),
       )
@@ -184,6 +192,7 @@ describe('diary thunks', () => {
         saveDiaryEntry({
           itemKey: 'player:34170751',
           text: 'Remember me',
+          date: '2026-12-01',
           photoChange: { type: 'keep' },
         }),
       )
@@ -202,6 +211,7 @@ describe('diary thunks', () => {
         itemKey: 'player:34170751',
         entryId: 'gone',
         text: 'Edit',
+        date: '2026-12-01',
         photoChange: { type: 'keep' },
       }),
     );

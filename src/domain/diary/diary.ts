@@ -5,6 +5,7 @@ import {
   type FavouriteKey,
 } from '../favourites/favourites';
 import type { ItemKind } from '../item';
+import { isIsoDay, toIsoDay, type IsoDay } from './diaryDate';
 
 /**
  * Diary entries about favourites. Pure: no Redux, files or React here.
@@ -19,6 +20,8 @@ export interface DiaryEntry {
   text: string;
   /** Relative photo path, e.g. "diary-photos/abc.jpg". */
   photo?: string;
+  /** The day the entry is about (chosen by the user), e.g. "2026-12-13". */
+  date: IsoDay;
   createdAt: number;
   updatedAt: number;
 }
@@ -55,14 +58,14 @@ export function newDiaryEntryId(
 
 // Queries -----------------------------------------------------------------
 
-/** Entries for one item, newest first. */
+/** Entries for one item, latest date first (newest written first on a tie). */
 export function entriesForItem(
   state: DiaryState,
   itemKey: FavouriteKey,
 ): DiaryEntry[] {
   return Object.values(state.byId)
     .filter(entry => entry.itemKey === itemKey)
-    .sort((a, b) => b.createdAt - a.createdAt);
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
 }
 
 // Cascades ----------------------------------------------------------------
@@ -135,6 +138,8 @@ function sanitizeEntry(raw: unknown): DiaryEntry | null {
     ...(typeof entry.photo === 'string' && entry.photo.length > 0
       ? { photo: entry.photo }
       : {}),
+    // Entries saved before dates could be chosen use the day they were written.
+    date: isIsoDay(entry.date) ? entry.date : toIsoDay(createdAt),
     createdAt,
     updatedAt,
   };

@@ -38,6 +38,8 @@ import {
   takePhoto,
 } from '../services/photoPicker';
 import { photoUri } from '../services/photoStorage';
+import { toIsoDay, type IsoDay } from '../../../domain/diary/diaryDate';
+import { DatePickerField } from '../../../shared/components/DatePickerField';
 
 /** Shared by the Home and Favourites stacks: only { id, kind, entryId? }. */
 interface DiaryEntryScreenProps {
@@ -61,6 +63,9 @@ export function DiaryEntryScreen({ route, navigation }: DiaryEntryScreenProps) {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Today is fixed when the screen opens; entries cannot be dated later.
+  const [today] = useState(() => toIsoDay(Date.now()));
+  const [date, setDate] = useState<IsoDay>(entry?.date ?? today);
 
   const {
     control,
@@ -140,6 +145,7 @@ export function DiaryEntryScreen({ route, navigation }: DiaryEntryScreenProps) {
           itemKey: favouriteKey(kind, id),
           entryId,
           text: values.text,
+          date,
           photoChange,
         }),
       ).unwrap();
@@ -191,6 +197,14 @@ export function DiaryEntryScreen({ route, navigation }: DiaryEntryScreenProps) {
       </AppText>
 
       {saveError ? <Notice tone="error" message={saveError} /> : null}
+
+      <DatePickerField
+        label="Date"
+        value={date}
+        onChange={setDate}
+        maxDay={today}
+        disabled={busy}
+      />
 
       <Controller
         control={control}

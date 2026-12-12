@@ -15,6 +15,7 @@ function entry(overrides: Partial<DiaryEntry> & { id: string }): DiaryEntry {
   return {
     itemKey: 'player:1',
     text: 'Great innings',
+    date: '2026-12-01',
     createdAt: 1,
     updatedAt: 1,
     ...overrides,
@@ -99,6 +100,41 @@ describe('photosToDeleteAfterSave', () => {
   it('keeps a photo that is still used, and has nothing to do without one', () => {
     expect(photosToDeleteAfterSave('same.jpg', 'same.jpg')).toEqual([]);
     expect(photosToDeleteAfterSave(undefined, 'new.jpg')).toEqual([]);
+  });
+});
+
+describe('entry dates', () => {
+  it('sorts by the chosen day first, then by when it was written', () => {
+    const state = stateOf(
+      entry({ id: 'old-day', date: '2026-11-02', createdAt: 9 }),
+      entry({ id: 'new-day', date: '2026-12-10', createdAt: 1 }),
+      entry({ id: 'same-day-later', date: '2026-12-10', createdAt: 5 }),
+    );
+    expect(entriesForItem(state, 'player:1').map(e => e.id)).toEqual([
+      'same-day-later',
+      'new-day',
+      'old-day',
+    ]);
+  });
+
+  it('gives entries saved before dates existed the day they were written', () => {
+    const written = new Date(2026, 11, 5, 18, 30).getTime();
+    const old: Record<string, unknown> = {
+      ...entry({ id: 'old', createdAt: written }),
+    };
+    delete old.date;
+    const restored = rehydrateDiary({ byId: { old } });
+    expect(restored.byId.old.date).toBe('2026-12-05');
+  });
+
+  it('replaces an invalid saved date', () => {
+    const written = new Date(2026, 11, 5).getTime();
+    const restored = rehydrateDiary({
+      byId: {
+        a: { ...entry({ id: 'a', createdAt: written }), date: '2026-02-30' },
+      },
+    });
+    expect(restored.byId.a.date).toBe('2026-12-05');
   });
 });
 

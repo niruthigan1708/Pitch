@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAppSelector } from '../../../app/hooks';
-import { formatEntryDate, type DiaryEntry } from '../../../domain/diary/diary';
+import type { DiaryEntry } from '../../../domain/diary/diary';
+import { formatDay } from '../../../domain/diary/diaryDate';
 import { favouriteKey } from '../../../domain/favourites/favourites';
 import type { CatalogItem } from '../../../domain/item';
 import type { HomeStackParamList } from '../../../navigation/types';
@@ -90,7 +91,7 @@ function DiaryEntryCard({
   onPress: () => void;
 }) {
   const theme = useTheme();
-  const date = formatEntryDate(entry.createdAt);
+  const date = formatDay(entry.date);
   return (
     <Pressable
       accessibilityRole="button"

@@ -42,6 +42,8 @@ export interface ColorPalette {
   /** The pitch strip in the logo. */
   pitchStrip: string;
   shadow: string;
+  /** Dimmed layer behind dialogs and sheets. */
+  backdrop: string;
 }
 
 export const lightColors: ColorPalette = {
@@ -74,6 +76,7 @@ export const lightColors: ColorPalette = {
   onHighlight: '#1A1C19',
   pitchStrip: '#D9C38C',
   shadow: '#0B1F14',
+  backdrop: 'rgba(0, 0, 0, 0.45)',
 };
 
 /**
@@ -111,6 +114,7 @@ export const darkColors: ColorPalette = {
   onHighlight: '#1A1400',
   pitchStrip: '#C9B27A',
   shadow: '#000000',
+  backdrop: 'rgba(0, 0, 0, 0.6)',
 };
 
 export const spacing = {
