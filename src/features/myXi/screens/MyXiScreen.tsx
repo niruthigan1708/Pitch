@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { XI_SIZE, type XiPlayer } from '../../../domain/myXi/myXi';
@@ -15,6 +15,10 @@ import {
 import { AppText } from '../../../shared/components/AppText';
 import { Notice } from '../../../shared/components/Notice';
 import { RemoteImage } from '../../../shared/components/RemoteImage';
+import {
+  ReorderableList,
+  type DragHandle,
+} from '../../../shared/components/ReorderableList';
 import { StatusView } from '../../../shared/components/StatusView';
 import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
@@ -32,8 +36,9 @@ const PHOTO_SIZE = 52;
 const NUMBER_SIZE = 28;
 
 /**
- * The user's XI in batting order. Each row has a ⋮ menu to make captain,
- * move up or down, swap for another player, view details or remove.
+ * The user's XI in batting order. Drag a row by its grip to move it anywhere
+ * in the order. Each row also has a ⋮ menu to make captain, move up or down
+ * (for screen readers), swap for another player, view details or remove.
  */
 export function MyXiScreen({ navigation }: Props) {
   const theme = useTheme();
@@ -43,12 +48,18 @@ export function MyXiScreen({ navigation }: Props) {
   const [menuFor, setMenuFor] = useState<XiPlayer | null>(null);
 
   const pickPlayers = () => navigation.navigate('MyXiPicker', {});
+  const moveTo = useCallback(
+    (playerId: string, toIndex: number) =>
+      dispatch(xiPlayerMoved({ playerId, toIndex })),
+    [dispatch],
+  );
 
   const renderItem = useCallback(
-    ({ item, index }: { item: XiPlayer; index: number }) => (
+    (item: XiPlayer, position: number, handle: DragHandle) => (
       <XiRow
         player={item}
-        number={index + 1}
+        number={position + 1}
+        handle={handle}
         isCaptain={xi.captainId === item.id}
         onOpen={() =>
           navigation.navigate('Details', { id: item.id, kind: 'player' })
@@ -126,15 +137,13 @@ export function MyXiScreen({ navigation }: Props) {
       edges={['left', 'right']}
       style={[styles.root, { backgroundColor: theme.colors.background }]}
     >
-      <FlatList
-        data={xi.players}
-        keyExtractor={player => player.id}
+      <ReorderableList
+        items={xi.players}
         renderItem={renderItem}
-        contentContainerStyle={[
-          styles.content,
-          { padding: theme.spacing.lg, gap: theme.spacing.sm },
-        ]}
-        ListHeaderComponent={
+        onMove={moveTo}
+        gap={theme.spacing.sm}
+        contentContainerStyle={[styles.content, { padding: theme.spacing.lg }]}
+        header={
           <View
             style={{ gap: theme.spacing.md, paddingBottom: theme.spacing.sm }}
           >
@@ -157,8 +166,8 @@ export function MyXiScreen({ navigation }: Props) {
               onAction={summary.count < XI_SIZE ? pickPlayers : undefined}
             />
             <AppText variant="caption" color={theme.colors.textSecondary}>
-              Tap ⋮ on a player to choose the captain, change the order or swap
-              them out.
+              Drag a player by the grip to change the order. Tap ⋮ to choose the
+              captain or swap a player out.
             </AppText>
           </View>
         }
@@ -212,11 +221,19 @@ interface XiRowProps {
   player: XiPlayer;
   number: number;
   isCaptain: boolean;
+  handle: DragHandle;
   onOpen: () => void;
   onMenu: () => void;
 }
 
-function XiRow({ player, number, isCaptain, onOpen, onMenu }: XiRowProps) {
+function XiRow({
+  player,
+  number,
+  isCaptain,
+  handle,
+  onOpen,
+  onMenu,
+}: XiRowProps) {
   const theme = useTheme();
 
   return (
@@ -227,9 +244,24 @@ function XiRow({ player, number, isCaptain, onOpen, onMenu }: XiRowProps) {
         isCaptain
           ? [styles.captainRow, { borderColor: theme.colors.highlight }]
           : null,
+        handle.active ? { borderColor: theme.colors.primary } : null,
         { paddingRight: theme.spacing.xs },
       ]}
     >
+      <View
+        {...handle.handlers}
+        accessible
+        accessibilityLabel={`Drag to reorder ${player.title}`}
+        accessibilityHint="Or use the options menu to move up or down"
+        hitSlop={8}
+        style={[styles.grip, { minHeight: theme.minTouchTarget }]}
+      >
+        <AppIcon
+          name="menu"
+          size={theme.iconSize.md}
+          color={handle.active ? theme.colors.primary : theme.colors.textMuted}
+        />
+      </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${number}. ${player.title}${
@@ -240,7 +272,8 @@ function XiRow({ player, number, isCaptain, onOpen, onMenu }: XiRowProps) {
         style={({ pressed }) => [
           styles.rowBody,
           {
-            padding: theme.spacing.md,
+            paddingVertical: theme.spacing.md,
+            paddingRight: theme.spacing.sm,
             gap: theme.spacing.md,
             minHeight: theme.minTouchTarget,
             opacity: pressed ? 0.85 : 1,
@@ -332,4 +365,10 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '800' },
   flex: { flex: 1 },
   menuButton: { alignItems: 'center', justifyContent: 'center' },
+  grip: {
+    width: 44,
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
