@@ -18,6 +18,7 @@ import {
   findFavourite,
 } from '../../../domain/favourites/favourites';
 import type { DiaryEntryParams } from '../../../navigation/types';
+import { AppIcon } from '../../../shared/components/AppIcon';
 import { AppText } from '../../../shared/components/AppText';
 import { FormScreen } from '../../../shared/components/FormScreen';
 import { FormTextField } from '../../../shared/components/FormTextField';
@@ -25,6 +26,7 @@ import { LocalPhoto } from '../../../shared/components/LocalPhoto';
 import { Notice } from '../../../shared/components/Notice';
 import { PrimaryButton } from '../../../shared/components/PrimaryButton';
 import { StatusView } from '../../../shared/components/StatusView';
+import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { selectDiaryEntry } from '../diarySlice';
 import {
@@ -189,48 +191,111 @@ export function DiaryEntryScreen({ route, navigation }: DiaryEntryScreenProps) {
 
   return (
     <FormScreen edges={['left', 'right', 'bottom']} align="top">
-      <AppText color={theme.colors.textSecondary}>
-        About{' '}
-        <AppText variant="subtitle" style={theme.typography.body}>
-          {favourite.title}
-        </AppText>
-      </AppText>
+      <View
+        style={[
+          cardSurface(theme),
+          styles.subjectCard,
+          { padding: theme.spacing.md, gap: theme.spacing.md },
+        ]}
+      >
+        <View
+          style={[
+            styles.subjectBadge,
+            {
+              backgroundColor: theme.colors.primarySoft,
+              borderRadius: theme.radius.sm,
+            },
+          ]}
+        >
+          <AppIcon
+            name="book-open"
+            size={theme.iconSize.sm}
+            color={theme.colors.primary}
+          />
+        </View>
+        <View style={styles.flex}>
+          <AppText variant="overline" color={theme.colors.textMuted}>
+            DIARY ENTRY FOR
+          </AppText>
+          <AppText variant="subtitle" numberOfLines={1}>
+            {favourite.title}
+          </AppText>
+        </View>
+      </View>
 
       {saveError ? <Notice tone="error" message={saveError} /> : null}
 
-      <DatePickerField
-        label="Date"
-        value={date}
-        onChange={setDate}
-        maxDay={today}
-        disabled={busy}
-      />
+      <View
+        style={[
+          cardSurface(theme),
+          { padding: theme.spacing.lg, gap: theme.spacing.lg },
+        ]}
+      >
+        <DatePickerField
+          label="Date"
+          value={date}
+          onChange={setDate}
+          maxDay={today}
+          disabled={busy}
+        />
 
-      <Controller
-        control={control}
-        name="text"
-        render={({ field: { onChange, onBlur, value } }) => (
-          <FormTextField
-            label="Entry"
-            placeholder="What happened? What did you think?"
-            multiline
-            textAlignVertical="top"
-            maxLength={DIARY_TEXT_MAX}
-            value={value}
-            onChangeText={onChange}
-            onBlur={onBlur}
-            error={errors.text?.message}
-          />
-        )}
-      />
+        <Controller
+          control={control}
+          name="text"
+          render={({ field: { onChange, onBlur, value } }) => (
+            <FormTextField
+              label="Entry"
+              placeholder="What happened? What did you think?"
+              multiline
+              textAlignVertical="top"
+              maxLength={DIARY_TEXT_MAX}
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.text?.message}
+            />
+          )}
+        />
+      </View>
 
-      <View style={{ gap: theme.spacing.md }}>
-        <AppText variant="subtitle" accessibilityRole="header">
-          Photo (optional)
+      <View
+        style={[
+          cardSurface(theme),
+          { padding: theme.spacing.lg, gap: theme.spacing.md },
+        ]}
+      >
+        <AppText
+          variant="overline"
+          color={theme.colors.textMuted}
+          accessibilityRole="header"
+        >
+          PHOTO (OPTIONAL)
         </AppText>
         {previewUri ? (
           <LocalPhoto uri={previewUri} accessibilityLabel="Selected photo" />
-        ) : null}
+        ) : (
+          <View
+            style={[
+              styles.photoEmpty,
+              {
+                backgroundColor: theme.colors.surfaceMuted,
+                borderColor: theme.colors.border,
+                borderRadius: theme.radius.md,
+                paddingVertical: theme.spacing.lg,
+                gap: theme.spacing.xs,
+              },
+            ]}
+          >
+            <AppIcon
+              name="image"
+              size={theme.iconSize.md}
+              color={theme.colors.textMuted}
+            />
+            <AppText variant="caption" color={theme.colors.textSecondary}>
+              Attach a photo from your camera or gallery
+            </AppText>
+          </View>
+        )}
         {issue && issueAction ? (
           <Notice
             tone="warning"
@@ -292,6 +357,19 @@ export function DiaryEntryScreen({ route, navigation }: DiaryEntryScreenProps) {
 }
 
 const styles = StyleSheet.create({
+  subjectCard: { flexDirection: 'row', alignItems: 'center' },
+  subjectBadge: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoEmpty: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+  },
   row: { flexDirection: 'row' },
   flex: { flex: 1 },
 });

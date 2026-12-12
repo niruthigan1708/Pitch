@@ -32,7 +32,7 @@ import {
 
 type Props = MyXiStackScreenProps<'MyXiList'>;
 
-const PHOTO_SIZE = 52;
+const PHOTO_SIZE = 48;
 const NUMBER_SIZE = 28;
 
 /**
@@ -59,6 +59,8 @@ export function MyXiScreen({ navigation }: Props) {
       <XiRow
         player={item}
         number={position + 1}
+        isFirst={position === 0}
+        isLast={position === xi.players.length - 1}
         handle={handle}
         isCaptain={xi.captainId === item.id}
         onOpen={() =>
@@ -67,7 +69,7 @@ export function MyXiScreen({ navigation }: Props) {
         onMenu={() => setMenuFor(item)}
       />
     ),
-    [xi.captainId, navigation],
+    [xi.captainId, xi.players.length, navigation],
   );
 
   const menuActions = (player: XiPlayer): SheetAction[] => {
@@ -141,23 +143,61 @@ export function MyXiScreen({ navigation }: Props) {
         items={xi.players}
         renderItem={renderItem}
         onMove={moveTo}
-        gap={theme.spacing.sm}
+        gap={0}
         contentContainerStyle={[styles.content, { padding: theme.spacing.lg }]}
         header={
           <View
-            style={{ gap: theme.spacing.md, paddingBottom: theme.spacing.sm }}
+            style={{ gap: theme.spacing.md, paddingBottom: theme.spacing.md }}
           >
-            <View style={[styles.stats, { gap: theme.spacing.sm }]}>
-              <Stat
-                icon="users"
-                label="Players"
-                value={`${summary.count}/${XI_SIZE}`}
-              />
-              <Stat
-                icon="globe"
-                label="Countries"
-                value={String(summary.countries)}
-              />
+            <View
+              style={[
+                cardSurface(theme),
+                { padding: theme.spacing.md, gap: theme.spacing.md },
+              ]}
+            >
+              <View style={[styles.stats, { gap: theme.spacing.md }]}>
+                <Stat
+                  icon="users"
+                  label="Players"
+                  value={`${summary.count}/${XI_SIZE}`}
+                />
+                <View
+                  style={[
+                    styles.statDivider,
+                    { backgroundColor: theme.colors.border },
+                  ]}
+                />
+                <Stat
+                  icon="globe"
+                  label="Countries"
+                  value={String(summary.countries)}
+                />
+              </View>
+              <View
+                style={[
+                  styles.progressTrack,
+                  {
+                    backgroundColor: theme.colors.surfaceMuted,
+                    borderRadius: theme.radius.pill,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.progressFill,
+                    {
+                      backgroundColor: summary.complete
+                        ? theme.colors.success
+                        : theme.colors.primary,
+                      borderRadius: theme.radius.pill,
+                      width: `${Math.min(
+                        100,
+                        (summary.count / XI_SIZE) * 100,
+                      )}%`,
+                    },
+                  ]}
+                />
+              </View>
             </View>
             <Notice
               tone={summary.complete ? 'success' : 'info'}
@@ -165,10 +205,17 @@ export function MyXiScreen({ navigation }: Props) {
               actionLabel={summary.count < XI_SIZE ? 'Add players' : undefined}
               onAction={summary.count < XI_SIZE ? pickPlayers : undefined}
             />
-            <AppText variant="caption" color={theme.colors.textSecondary}>
-              Drag a player by the grip to change the order. Tap ⋮ to choose the
-              captain or swap a player out.
-            </AppText>
+            <View style={[styles.sectionBar, { gap: theme.spacing.sm }]}>
+              <AppText variant="overline" color={theme.colors.textMuted}>
+                MATCHDAY LINEUP
+              </AppText>
+              <View style={[styles.hintRow, { gap: theme.spacing.xs }]}>
+                <AppIcon name="move" size={12} color={theme.colors.textMuted} />
+                <AppText variant="caption" color={theme.colors.textMuted}>
+                  Drag grip · Tap ⋮
+                </AppText>
+              </View>
+            </View>
           </View>
         }
       />
@@ -196,17 +243,23 @@ function Stat({
     <View
       accessible
       accessibilityLabel={`${label}: ${value}`}
-      style={[
-        styles.stat,
-        cardSurface(theme),
-        { padding: theme.spacing.md, gap: theme.spacing.md },
-      ]}
+      style={[styles.stat, { gap: theme.spacing.md }]}
     >
-      <AppIcon
-        name={icon}
-        size={theme.iconSize.md}
-        color={theme.colors.primary}
-      />
+      <View
+        style={[
+          styles.statBadge,
+          {
+            backgroundColor: theme.colors.primarySoft,
+            borderRadius: theme.radius.sm,
+          },
+        ]}
+      >
+        <AppIcon
+          name={icon}
+          size={theme.iconSize.sm}
+          color={theme.colors.primary}
+        />
+      </View>
       <View>
         <AppText variant="subtitle">{value}</AppText>
         <AppText variant="caption" color={theme.colors.textSecondary}>
@@ -217,9 +270,28 @@ function Stat({
   );
 }
 
+function roleTag(subtitle: string): string | undefined {
+  const lower = subtitle.toLowerCase();
+  if (lower.includes('wicket')) {
+    return 'WK';
+  }
+  if (lower.includes('all-rounder') || lower.includes('all rounder')) {
+    return 'AR';
+  }
+  if (lower.includes('bowler')) {
+    return 'BOWL';
+  }
+  if (lower.includes('batsman') || lower.includes('batter')) {
+    return 'BAT';
+  }
+  return undefined;
+}
+
 interface XiRowProps {
   player: XiPlayer;
   number: number;
+  isFirst: boolean;
+  isLast: boolean;
   isCaptain: boolean;
   handle: DragHandle;
   onOpen: () => void;
@@ -229,23 +301,38 @@ interface XiRowProps {
 function XiRow({
   player,
   number,
+  isFirst,
+  isLast,
   isCaptain,
   handle,
   onOpen,
   onMenu,
 }: XiRowProps) {
   const theme = useTheme();
+  const tag = roleTag(player.subtitle);
 
   return (
     <View
       style={[
         styles.row,
-        cardSurface(theme),
-        isCaptain
-          ? [styles.captainRow, { borderColor: theme.colors.highlight }]
-          : null,
-        handle.active ? { borderColor: theme.colors.primary } : null,
-        { paddingRight: theme.spacing.xs },
+        cardSurface(theme, handle.active),
+        styles.sheetRow,
+        styles.squareCorners,
+        isFirst || handle.active ? styles.topRounded : null,
+        isLast || handle.active ? styles.bottomRounded : null,
+        !isFirst && !handle.active ? styles.rowDivider : null,
+        isCaptain ? styles.captainRow : null,
+        handle.active ? styles.activeRow : null,
+        {
+          borderTopColor: theme.colors.border,
+          borderLeftColor: isCaptain
+            ? theme.colors.highlight
+            : theme.colors.border,
+          borderColor: handle.active
+            ? theme.colors.primary
+            : theme.colors.border,
+          paddingRight: theme.spacing.xs,
+        },
       ]}
     >
       <View
@@ -258,7 +345,7 @@ function XiRow({
       >
         <AppIcon
           name="menu"
-          size={theme.iconSize.md}
+          size={theme.iconSize.sm}
           color={handle.active ? theme.colors.primary : theme.colors.textMuted}
         />
       </View>
@@ -274,7 +361,7 @@ function XiRow({
           {
             paddingVertical: theme.spacing.md,
             paddingRight: theme.spacing.sm,
-            gap: theme.spacing.md,
+            gap: theme.spacing.sm + 2,
             minHeight: theme.minTouchTarget,
             opacity: pressed ? 0.85 : 1,
           },
@@ -304,23 +391,73 @@ function XiRow({
           uri={player.imageUrl}
           size={PHOTO_SIZE}
           fallbackIcon="user"
+          rounded
         />
         <View style={[styles.flex, { gap: theme.spacing.xxs }]}>
-          <AppText variant="subtitle" numberOfLines={1}>
-            {player.title}
-          </AppText>
-          <AppText
-            variant="caption"
-            color={theme.colors.textSecondary}
-            numberOfLines={1}
-          >
-            {player.subtitle}
-          </AppText>
-          {isCaptain ? (
-            <AppText variant="overline" color={theme.colors.primary}>
-              CAPTAIN
+          <View style={[styles.nameRow, { gap: theme.spacing.xs }]}>
+            <AppText
+              variant="subtitle"
+              numberOfLines={1}
+              style={styles.nameText}
+            >
+              {player.title}
             </AppText>
-          ) : null}
+            {isCaptain ? (
+              <View
+                style={[
+                  styles.captainBadge,
+                  {
+                    backgroundColor: theme.colors.highlight,
+                    borderRadius: theme.radius.pill,
+                    paddingHorizontal: theme.spacing.xs + 2,
+                  },
+                ]}
+              >
+                <AppIcon
+                  name="award"
+                  size={11}
+                  color={theme.colors.onHighlight}
+                />
+                <AppText
+                  variant="overline"
+                  color={theme.colors.onHighlight}
+                  style={styles.captainText}
+                >
+                  C
+                </AppText>
+              </View>
+            ) : null}
+          </View>
+          <View style={[styles.subRow, { gap: theme.spacing.xs }]}>
+            {tag ? (
+              <View
+                style={[
+                  styles.roleChip,
+                  {
+                    backgroundColor: theme.colors.primarySoft,
+                    borderRadius: theme.radius.sm,
+                    paddingHorizontal: theme.spacing.xs + 1,
+                  },
+                ]}
+              >
+                <AppText
+                  variant="overline"
+                  color={theme.colors.primary}
+                  style={styles.roleChipText}
+                >
+                  {tag}
+                </AppText>
+              </View>
+            ) : null}
+            <AppText
+              variant="caption"
+              color={theme.colors.textSecondary}
+              numberOfLines={1}
+              style={styles.subText}
+            >
+              {player.subtitle}
+            </AppText>
+          </View>
         </View>
       </Pressable>
       <Pressable
@@ -350,11 +487,46 @@ function XiRow({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { width: '100%', maxWidth: 720, alignSelf: 'center' },
-  stats: { flexDirection: 'row' },
+  stats: { flexDirection: 'row', alignItems: 'center' },
   stat: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  statDivider: { width: 1, alignSelf: 'stretch' },
+  statBadge: {
+    width: 38,
+    height: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  progressTrack: { height: 6, width: '100%', overflow: 'hidden' },
+  progressFill: { height: '100%' },
+  sectionBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 4,
+  },
+  hintRow: { flexDirection: 'row', alignItems: 'center' },
   row: { flexDirection: 'row', alignItems: 'center' },
-  captainRow: { borderWidth: 2 },
+  sheetRow: { elevation: 1 },
+  squareCorners: { borderRadius: 0 },
+  topRounded: { borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  bottomRounded: { borderBottomLeftRadius: 16, borderBottomRightRadius: 16 },
+  rowDivider: { borderTopWidth: StyleSheet.hairlineWidth },
+  captainRow: { borderLeftWidth: 3.5 },
+  activeRow: { borderWidth: 1.5 },
   rowBody: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  nameRow: { flexDirection: 'row', alignItems: 'center' },
+  nameText: { flexShrink: 1 },
+  subRow: { flexDirection: 'row', alignItems: 'center' },
+  subText: { flexShrink: 1 },
+  roleChip: { paddingVertical: 1 },
+  roleChipText: { fontSize: 10, lineHeight: 13 },
+  captainBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 1,
+    gap: 3,
+  },
+  captainText: { fontSize: 10, lineHeight: 13 },
   number: {
     width: NUMBER_SIZE,
     height: NUMBER_SIZE,
@@ -366,7 +538,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   menuButton: { alignItems: 'center', justifyContent: 'center' },
   grip: {
-    width: 44,
+    width: 38,
     alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',

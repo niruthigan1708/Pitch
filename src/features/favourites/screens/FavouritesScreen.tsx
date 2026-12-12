@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../app/hooks';
 import {
@@ -10,6 +10,7 @@ import {
 } from '../../../domain/favourites/favourites';
 import type { ItemSummary } from '../../../domain/item';
 import type { FavouritesStackScreenProps } from '../../../navigation/types';
+import { AppIcon } from '../../../shared/components/AppIcon';
 import { AppText } from '../../../shared/components/AppText';
 import {
   SegmentedControl,
@@ -22,6 +23,8 @@ import { KIND_META } from '../../discover/kindMeta';
 import { selectFavourites } from '../favouritesSlice';
 
 type Props = FavouritesStackScreenProps<'FavouritesList'>;
+
+const TWO_COLUMN_MIN_WIDTH = 700;
 
 const FILTERS: readonly SegmentOption<FavouriteFilter>[] = [
   { value: 'all', label: 'All' },
@@ -37,6 +40,8 @@ function summaryLine(count: number): string {
 /** Saved favourites; works fully offline because each one stores its own card data. */
 export function FavouritesScreen({ navigation }: Props) {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const columns = width >= TWO_COLUMN_MIN_WIDTH ? 2 : 1;
   const favourites = useAppSelector(selectFavourites);
   const [filter, setFilter] = useState<FavouriteFilter>('all');
 
@@ -54,7 +59,7 @@ export function FavouritesScreen({ navigation }: Props) {
 
   const renderItem = useCallback(
     ({ item }: { item: Favourite }) => (
-      <View style={{ paddingVertical: theme.spacing.xs }}>
+      <View style={[styles.cell, { padding: theme.spacing.xs }]}>
         <ItemCard item={item} onPress={openDetails} />
       </View>
     ),
@@ -107,9 +112,37 @@ export function FavouritesScreen({ navigation }: Props) {
           },
         ]}
       >
-        <AppText color={theme.colors.textSecondary}>
-          {summaryLine(counts.all)} · saved on this device
-        </AppText>
+        <View style={[styles.summaryRow, { gap: theme.spacing.sm }]}>
+          <View
+            style={[
+              styles.countPill,
+              {
+                backgroundColor: theme.colors.primarySoft,
+                borderRadius: theme.radius.pill,
+                paddingHorizontal: theme.spacing.md,
+                paddingVertical: theme.spacing.xs,
+              },
+            ]}
+          >
+            <AppText
+              variant="caption"
+              color={theme.colors.primary}
+              style={styles.countText}
+            >
+              {summaryLine(counts.all)}
+            </AppText>
+          </View>
+          <View style={[styles.offlineMeta, { gap: theme.spacing.xs }]}>
+            <AppIcon
+              name="check-circle"
+              size={14}
+              color={theme.colors.textMuted}
+            />
+            <AppText variant="caption" color={theme.colors.textSecondary}>
+              Saved offline on this device
+            </AppText>
+          </View>
+        </View>
         <SegmentedControl
           accessibilityLabel="Filter favourites"
           options={FILTERS}
@@ -118,14 +151,16 @@ export function FavouritesScreen({ navigation }: Props) {
         />
       </View>
       <FlatList
+        key={`favourites-${columns}`}
         data={visible}
         keyExtractor={item => item.key}
         renderItem={renderItem}
+        numColumns={columns}
         ListEmptyComponent={filteredEmpty}
         contentContainerStyle={[
           styles.list,
           {
-            paddingHorizontal: theme.spacing.lg,
+            paddingHorizontal: theme.spacing.md,
             paddingBottom: theme.spacing.xl,
           },
         ]}
@@ -137,5 +172,10 @@ export function FavouritesScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: { width: '100%', maxWidth: 960, alignSelf: 'center' },
+  summaryRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
+  countPill: {},
+  countText: { fontWeight: '700' },
+  offlineMeta: { flexDirection: 'row', alignItems: 'center' },
+  cell: { flex: 1 },
   list: { flexGrow: 1, width: '100%', maxWidth: 960, alignSelf: 'center' },
 });

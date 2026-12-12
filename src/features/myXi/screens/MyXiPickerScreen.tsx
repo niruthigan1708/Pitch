@@ -5,8 +5,10 @@ import { useAppSelector } from '../../../app/hooks';
 import type { CatalogItem, ItemSummary } from '../../../domain/item';
 import { XI_SIZE } from '../../../domain/myXi/myXi';
 import type { MyXiStackScreenProps } from '../../../navigation/types';
+import { AppIcon } from '../../../shared/components/AppIcon';
 import { AppText } from '../../../shared/components/AppText';
 import { SearchField } from '../../../shared/components/SearchField';
+import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { PlayersList } from '../../discover/components/SegmentLists';
 import { XiSwapButton } from '../components/XiSwapButton';
@@ -80,17 +82,36 @@ export function MyXiPickerScreen({ navigation, route }: Props) {
           placeholder="Search players, countries or roles"
           accessibilityLabel="Search players"
         />
-        <AppText
-          variant="caption"
-          color={theme.colors.textSecondary}
-          accessibilityLiveRegion="polite"
+        <View
+          style={[
+            cardSurface(theme),
+            styles.statusBanner,
+            {
+              paddingHorizontal: theme.spacing.md,
+              paddingVertical: theme.spacing.sm,
+              borderRadius: theme.radius.md,
+              gap: theme.spacing.sm,
+            },
+          ]}
         >
-          {swapOut
-            ? `Choose who takes ${swapOut.title}'s place (position ${
-                xi.players.indexOf(swapOut) + 1
-              }).`
-            : `${summary.count}/${XI_SIZE} picked · tap the add button to pick a player, tap the tick to remove`}
-        </AppText>
+          <AppIcon
+            name={swapOut ? 'repeat' : 'users'}
+            size={15}
+            color={theme.colors.primary}
+          />
+          <AppText
+            variant="caption"
+            color={theme.colors.textSecondary}
+            accessibilityLiveRegion="polite"
+            style={styles.flex}
+          >
+            {swapOut
+              ? `Choose who takes ${swapOut.title}'s place (position ${
+                  xi.players.indexOf(swapOut) + 1
+                }).`
+              : `${summary.count}/${XI_SIZE} picked · tap + to add or ✓ to remove`}
+          </AppText>
+        </View>
       </View>
       <PlayersList
         onPressItem={openDetails}
@@ -105,4 +126,6 @@ export function MyXiPickerScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: { width: '100%', maxWidth: 960, alignSelf: 'center' },
+  statusBanner: { flexDirection: 'row', alignItems: 'center' },
+  flex: { flex: 1 },
 });

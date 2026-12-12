@@ -46,30 +46,104 @@ export function DiarySection({ item }: { item: CatalogItem }) {
     });
 
   return (
-    <View style={{ gap: theme.spacing.md }}>
-      <AppText variant="subtitle" accessibilityRole="header">
-        Diary
-      </AppText>
-      {!isFavourite ? (
-        <AppText color={theme.colors.textSecondary}>
-          Add this {KIND_META[item.kind].singular} to your favourites with the
-          heart to keep a diary about it.
+    <View style={{ gap: theme.spacing.sm }}>
+      <View style={styles.sectionHeader}>
+        <AppText
+          variant="overline"
+          color={theme.colors.textMuted}
+          accessibilityRole="header"
+          style={{ paddingHorizontal: theme.spacing.xs }}
+        >
+          DIARY
         </AppText>
-      ) : (
-        <>
-          {entries.length === 0 ? (
-            <AppText color={theme.colors.textSecondary}>
-              No entries yet. Write about a match, a moment or a visit, and add
-              a photo if you like.
+        {isFavourite && entries.length > 0 ? (
+          <View
+            style={[
+              styles.countBadge,
+              {
+                backgroundColor: theme.colors.surfaceMuted,
+                borderColor: theme.colors.border,
+                borderRadius: theme.radius.pill,
+                paddingHorizontal: theme.spacing.sm,
+                paddingVertical: theme.spacing.xxs,
+              },
+            ]}
+          >
+            <AppText variant="caption" color={theme.colors.textSecondary}>
+              {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
             </AppText>
+          </View>
+        ) : null}
+      </View>
+
+      {!isFavourite ? (
+        <View
+          style={[
+            cardSurface(theme),
+            styles.emptyCard,
+            { padding: theme.spacing.lg, gap: theme.spacing.md },
+          ]}
+        >
+          <View
+            style={[
+              styles.emptyBadge,
+              {
+                backgroundColor: theme.colors.favouriteSurface,
+                borderRadius: theme.radius.md,
+              },
+            ]}
+          >
+            <AppIcon
+              name="heart"
+              size={theme.iconSize.sm}
+              color={theme.colors.favourite}
+            />
+          </View>
+          <AppText color={theme.colors.textSecondary} style={styles.flex}>
+            Add this {KIND_META[item.kind].singular} to your favourites with the
+            heart to keep a diary about it.
+          </AppText>
+        </View>
+      ) : (
+        <View style={{ gap: theme.spacing.md }}>
+          {entries.length === 0 ? (
+            <View
+              style={[
+                cardSurface(theme),
+                styles.emptyCard,
+                { padding: theme.spacing.lg, gap: theme.spacing.md },
+              ]}
+            >
+              <View
+                style={[
+                  styles.emptyBadge,
+                  {
+                    backgroundColor: theme.colors.primarySoft,
+                    borderRadius: theme.radius.md,
+                  },
+                ]}
+              >
+                <AppIcon
+                  name="book-open"
+                  size={theme.iconSize.sm}
+                  color={theme.colors.primary}
+                />
+              </View>
+              <AppText color={theme.colors.textSecondary} style={styles.flex}>
+                No entries yet. Write about a match, a moment or a visit, and
+                add a photo if you like.
+              </AppText>
+            </View>
           ) : (
-            entries.map(entry => (
-              <DiaryEntryCard
-                key={entry.id}
-                entry={entry}
-                onPress={() => openEntry(entry.id)}
-              />
-            ))
+            <View style={{ gap: theme.spacing.sm }}>
+              {entries.map(entry => (
+                <DiaryEntryCard
+                  key={entry.id}
+                  entry={entry}
+                  onPress={() => openEntry(entry.id)}
+                />
+              ))}
+            </View>
           )}
           <PrimaryButton
             label="Add diary entry"
@@ -77,7 +151,7 @@ export function DiarySection({ item }: { item: CatalogItem }) {
             variant="outline"
             onPress={() => openEntry()}
           />
-        </>
+        </View>
       )}
     </View>
   );
@@ -112,18 +186,44 @@ function DiaryEntryCard({
       {entry.photo ? (
         <LocalPhoto uri={photoUri(entry.photo)} size={THUMB_SIZE} />
       ) : null}
-      <View style={[styles.flex, { gap: theme.spacing.xxs }]}>
-        <AppText variant="caption" color={theme.colors.textSecondary}>
-          {date}
-        </AppText>
+      <View style={[styles.flex, { gap: theme.spacing.xs }]}>
+        <View style={[styles.dateRow, { gap: theme.spacing.xs }]}>
+          <AppIcon name="calendar" size={12} color={theme.colors.primary} />
+          <AppText
+            variant="caption"
+            color={theme.colors.primary}
+            style={styles.dateText}
+          >
+            {date}
+          </AppText>
+        </View>
         <AppText numberOfLines={4}>{entry.text}</AppText>
       </View>
-      <AppIcon name="chevron-right" color={theme.colors.textMuted} />
+      <AppIcon
+        name="chevron-right"
+        size={theme.iconSize.sm}
+        color={theme.colors.textMuted}
+      />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  countBadge: { borderWidth: 1 },
+  emptyCard: { flexDirection: 'row', alignItems: 'center' },
+  emptyBadge: {
+    width: 38,
+    height: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   card: { flexDirection: 'row', alignItems: 'center' },
+  dateRow: { flexDirection: 'row', alignItems: 'center' },
+  dateText: { fontWeight: '700' },
   flex: { flex: 1 },
 });

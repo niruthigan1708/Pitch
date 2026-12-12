@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import {
   useAppDispatch,
   useAppSelector,
@@ -12,6 +12,7 @@ import {
   toXiPlayer,
   XI_SIZE,
 } from '../../../domain/myXi/myXi';
+import { AppIcon } from '../../../shared/components/AppIcon';
 import { AppText } from '../../../shared/components/AppText';
 import { PrimaryButton } from '../../../shared/components/PrimaryButton';
 import { useTheme } from '../../../theme/ThemeProvider';
@@ -45,13 +46,24 @@ export function MyXiButton({ item }: { item: CatalogItem }) {
       <PrimaryButton
         label={inXi ? 'Remove from My XI' : 'Add to My XI'}
         icon={inXi ? 'user-minus' : 'user-plus'}
-        variant="outline"
+        variant={inXi ? 'outline' : 'primary'}
         onPress={inXi ? () => dispatch(xiPlayerRemoved(item.id)) : onAdd}
         testID="my-xi-toggle"
       />
-      <AppText variant="caption" color={theme.colors.textSecondary}>
-        My XI: {summary.count}/{XI_SIZE} players. Any team, any country.
-      </AppText>
+      <View style={[styles.metaRow, { gap: theme.spacing.xs }]}>
+        <AppIcon name="users" size={13} color={theme.colors.textMuted} />
+        <AppText variant="caption" color={theme.colors.textSecondary}>
+          My XI: {summary.count}/{XI_SIZE} players · Any team, any country
+        </AppText>
+      </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

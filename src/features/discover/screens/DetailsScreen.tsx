@@ -15,6 +15,7 @@ import {
   RemoteImage,
   WideRemoteImage,
 } from '../../../shared/components/RemoteImage';
+import { DetailsSkeleton } from '../../../shared/components/Skeleton';
 import { StatusView } from '../../../shared/components/StatusView';
 import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
@@ -68,7 +69,14 @@ export function DetailsScreen({ route }: DetailsScreenProps) {
         />
       );
     }
-    return <StatusView loading title={`Loading ${meta.singular}…`} />;
+    return (
+      <SafeAreaView
+        edges={['left', 'right', 'bottom']}
+        style={[styles.root, { backgroundColor: theme.colors.background }]}
+      >
+        <DetailsSkeleton label={`Loading ${meta.singular}…`} />
+      </SafeAreaView>
+    );
   }
 
   // Saved data (rate-limited, offline, or a failed refresh): say so, offer Retry.
@@ -96,51 +104,103 @@ export function DetailsScreen({ route }: DetailsScreenProps) {
           />
         ) : null}
 
-        <DetailsHero item={data.item} />
+        <View
+          style={[
+            cardSurface(theme),
+            { padding: theme.spacing.lg, gap: theme.spacing.lg },
+          ]}
+        >
+          <DetailsHero item={data.item} />
 
-        <View style={[styles.titleRow, { gap: theme.spacing.md }]}>
-          <View style={[styles.flex, { gap: theme.spacing.xxs }]}>
-            <AppText variant="title" accessibilityRole="header">
-              {data.item.title}
-            </AppText>
-            {data.item.subtitle ? (
-              <AppText color={theme.colors.primary}>
-                {data.item.subtitle}
+          <View style={[styles.titleRow, { gap: theme.spacing.md }]}>
+            <View style={[styles.flex, { gap: theme.spacing.xs }]}>
+              <View style={styles.kindRow}>
+                <View
+                  style={[
+                    styles.kindPill,
+                    {
+                      backgroundColor: theme.colors.primarySoft,
+                      borderRadius: theme.radius.pill,
+                      paddingHorizontal: theme.spacing.sm,
+                      paddingVertical: theme.spacing.xxs + 1,
+                    },
+                  ]}
+                >
+                  <AppText variant="overline" color={theme.colors.primary}>
+                    {meta.title.toUpperCase()}
+                  </AppText>
+                </View>
+              </View>
+              <AppText variant="title" accessibilityRole="header">
+                {data.item.title}
               </AppText>
-            ) : null}
+              {data.item.subtitle ? (
+                <AppText color={theme.colors.textSecondary}>
+                  {data.item.subtitle}
+                </AppText>
+              ) : null}
+            </View>
+            <FavouriteButton item={data.item} />
           </View>
-          <FavouriteButton item={data.item} />
+
+          {data.item.kind === 'player' ? (
+            <View
+              style={[
+                styles.xiBox,
+                {
+                  borderTopColor: theme.colors.border,
+                  paddingTop: theme.spacing.md,
+                },
+              ]}
+            >
+              <MyXiButton item={data.item} />
+            </View>
+          ) : null}
         </View>
 
         {data.item.facts.length > 0 ? (
-          <FactsCard facts={data.item.facts} />
+          <View style={{ gap: theme.spacing.sm }}>
+            <AppText
+              variant="overline"
+              color={theme.colors.textMuted}
+              style={{ paddingHorizontal: theme.spacing.xs }}
+            >
+              KEY DETAILS
+            </AppText>
+            <FactsCard facts={data.item.facts} />
+          </View>
         ) : null}
-
-        {data.item.kind === 'player' ? <MyXiButton item={data.item} /> : null}
 
         <DiarySection item={data.item} />
 
         <View style={{ gap: theme.spacing.sm }}>
-          <AppText variant="subtitle" accessibilityRole="header">
-            About
-          </AppText>
           <AppText
-            color={
-              data.item.description
-                ? theme.colors.textPrimary
-                : theme.colors.textSecondary
-            }
+            variant="overline"
+            color={theme.colors.textMuted}
+            accessibilityRole="header"
+            style={{ paddingHorizontal: theme.spacing.xs }}
           >
-            {data.item.description ||
-              `No description is available for this ${meta.singular} yet.`}
+            ABOUT
           </AppText>
+          <View style={[cardSurface(theme), { padding: theme.spacing.lg }]}>
+            <AppText
+              color={
+                data.item.description
+                  ? theme.colors.textPrimary
+                  : theme.colors.textSecondary
+              }
+            >
+              {data.item.description ||
+                `No description is available for this ${meta.singular} yet.`}
+            </AppText>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-/** Player: square photo. Team: banner + badge. Ground: wide photo. */
+/** Player: circular portrait. Team: banner + framed badge. Ground: wide photo. */
 function DetailsHero({ item }: { item: CatalogItem }) {
   const theme = useTheme();
   const meta = KIND_META[item.kind];
@@ -181,6 +241,7 @@ function DetailsHero({ item }: { item: CatalogItem }) {
         uri={item.imageUrl}
         size={PLAYER_PHOTO_SIZE}
         fallbackIcon={meta.icon}
+        rounded
       />
     </View>
   );
@@ -188,34 +249,36 @@ function DetailsHero({ item }: { item: CatalogItem }) {
 
 function FactsCard({ facts }: { facts: ItemFact[] }) {
   const theme = useTheme();
+  const rows: ItemFact[][] = [];
+  for (let i = 0; i < facts.length; i += 2) {
+    rows.push(facts.slice(i, i + 2));
+  }
+
   return (
-    <View
-      style={[
-        cardSurface(theme),
-        {
-          paddingHorizontal: theme.spacing.lg,
-        },
-      ]}
-    >
-      {facts.map((fact, index) => (
+    <View style={{ gap: theme.spacing.sm }}>
+      {rows.map((pair, rowIndex) => (
         <View
-          key={fact.label}
-          accessible
-          accessibilityLabel={`${fact.label}: ${fact.value}`}
-          style={[
-            styles.factRow,
-            index > 0 ? styles.factDivider : null,
-            {
-              gap: theme.spacing.md,
-              paddingVertical: theme.spacing.md,
-              borderTopColor: theme.colors.border,
-            },
-          ]}
+          key={rowIndex}
+          style={[styles.factGridRow, { gap: theme.spacing.sm }]}
         >
-          <AppText color={theme.colors.textSecondary} style={styles.factLabel}>
-            {fact.label}
-          </AppText>
-          <AppText style={styles.factValue}>{fact.value}</AppText>
+          {pair.map(fact => (
+            <View
+              key={fact.label}
+              accessible
+              accessibilityLabel={`${fact.label}: ${fact.value}`}
+              style={[
+                cardSurface(theme),
+                styles.factTile,
+                { padding: theme.spacing.md, gap: theme.spacing.xs },
+              ]}
+            >
+              <AppText variant="overline" color={theme.colors.textMuted}>
+                {fact.label.toUpperCase()}
+              </AppText>
+              <AppText style={styles.factValue}>{fact.value}</AppText>
+            </View>
+          ))}
+          {pair.length === 1 ? <View style={styles.factTileSpacer} /> : null}
         </View>
       ))}
     </View>
@@ -226,10 +289,13 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { width: '100%', maxWidth: 720, alignSelf: 'center' },
   center: { alignItems: 'center' },
-  titleRow: { flexDirection: 'row', alignItems: 'center' },
+  kindRow: { flexDirection: 'row' },
+  kindPill: { alignSelf: 'flex-start' },
+  xiBox: { borderTopWidth: StyleSheet.hairlineWidth },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start' },
   flex: { flex: 1 },
-  factRow: { flexDirection: 'row', alignItems: 'flex-start' },
-  factDivider: { borderTopWidth: StyleSheet.hairlineWidth },
-  factLabel: { flex: 2 },
-  factValue: { flex: 3, textAlign: 'right' },
+  factGridRow: { flexDirection: 'row' },
+  factTile: { flex: 1, justifyContent: 'center' },
+  factTileSpacer: { flex: 1 },
+  factValue: { fontWeight: '700' },
 });

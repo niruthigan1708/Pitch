@@ -50,15 +50,16 @@ export function XiSwapButton({
           minWidth: theme.minTouchTarget,
           minHeight: theme.minTouchTarget,
           borderRadius: theme.radius.pill,
-          borderColor: inXi ? theme.colors.border : theme.colors.primary,
-          backgroundColor: inXi ? theme.colors.surfaceMuted : 'transparent',
+          backgroundColor: inXi
+            ? theme.colors.surfaceMuted
+            : theme.colors.primarySoft,
           opacity: pressed ? 0.6 : 1,
         },
       ]}
     >
       <AppIcon
         name={inXi ? 'check' : 'repeat'}
-        size={theme.iconSize.md}
+        size={theme.iconSize.sm}
         color={inXi ? theme.colors.textMuted : theme.colors.primary}
       />
     </Pressable>
@@ -66,5 +67,5 @@ export function XiSwapButton({
 }
 
 const styles = StyleSheet.create({
-  button: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
+  button: { alignItems: 'center', justifyContent: 'center' },
 });

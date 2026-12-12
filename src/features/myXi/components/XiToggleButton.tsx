@@ -56,15 +56,16 @@ export function XiToggleButton({ item }: { item: ItemSummary }) {
           minWidth: theme.minTouchTarget,
           minHeight: theme.minTouchTarget,
           borderRadius: theme.radius.pill,
-          backgroundColor: picked ? theme.colors.primary : 'transparent',
-          borderColor: theme.colors.primary,
+          backgroundColor: picked
+            ? theme.colors.primary
+            : theme.colors.primarySoft,
           opacity: pressed ? 0.6 : 1,
         },
       ]}
     >
       <AppIcon
         name={picked ? 'check' : 'user-plus'}
-        size={theme.iconSize.md}
+        size={theme.iconSize.sm}
         color={picked ? theme.colors.onPrimary : theme.colors.primary}
       />
     </Pressable>
@@ -72,5 +73,5 @@ export function XiToggleButton({ item }: { item: ItemSummary }) {
 }
 
 const styles = StyleSheet.create({
-  button: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
+  button: { alignItems: 'center', justifyContent: 'center' },
 });

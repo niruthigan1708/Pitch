@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { displayName } from '../../../domain/auth/user';
 import { AppIcon } from '../../../shared/components/AppIcon';
 import { AppText } from '../../../shared/components/AppText';
 import { PrimaryButton } from '../../../shared/components/PrimaryButton';
-import { Screen } from '../../../shared/components/Screen';
 import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { selectCurrentUser, signOut } from '../../auth/authSlice';
 import { ThemeToggle } from '../../preferences/components/ThemeToggle';
 
-const AVATAR_SIZE = 96;
+const AVATAR_SIZE = 88;
 
 export function ProfileScreen() {
   const theme = useTheme();
@@ -31,109 +31,214 @@ export function ProfileScreen() {
   }
 
   return (
-    <Screen edges={['left', 'right']}>
-      <View
-        style={[
+    <SafeAreaView
+      edges={['left', 'right']}
+      style={[styles.root, { backgroundColor: theme.colors.background }]}
+    >
+      <ScrollView
+        contentContainerStyle={[
           styles.container,
-          { gap: theme.spacing.lg, paddingTop: theme.spacing.lg },
+          { padding: theme.spacing.lg, gap: theme.spacing.lg },
         ]}
       >
         <View
           style={[
-            styles.avatar,
-            {
-              backgroundColor: theme.colors.surfaceMuted,
-              borderColor: theme.colors.border,
-            },
-          ]}
-        >
-          {user.image && !imageFailed ? (
-            <Image
-              source={{ uri: user.image }}
-              style={styles.avatarImage}
-              accessibilityIgnoresInvertColors
-              onError={() => setImageFailed(true)}
-            />
-          ) : (
-            <AppIcon
-              name="user"
-              size={theme.iconSize.xl}
-              color={theme.colors.textSecondary}
-            />
-          )}
-        </View>
-        <View style={[styles.center, { gap: theme.spacing.xs }]}>
-          <AppText variant="title" style={styles.textCenter}>
-            {displayName(user)}
-          </AppText>
-          <AppText color={theme.colors.textSecondary}>@{user.username}</AppText>
-        </View>
-
-        <View
-          style={[
             cardSurface(theme),
-            {
-              padding: theme.spacing.lg,
-              gap: theme.spacing.md,
-            },
+            styles.profileCard,
+            { padding: theme.spacing.xl, gap: theme.spacing.md },
           ]}
         >
-          <View style={[styles.row, { gap: theme.spacing.md }]}>
-            <AppIcon name="mail" color={theme.colors.textSecondary} />
-            <AppText style={styles.flex}>{user.email}</AppText>
+          <View
+            style={[
+              styles.avatar,
+              {
+                backgroundColor: theme.colors.surfaceMuted,
+              },
+            ]}
+          >
+            {user.image && !imageFailed ? (
+              <Image
+                source={{ uri: user.image }}
+                style={styles.avatarImage}
+                accessibilityIgnoresInvertColors
+                onError={() => setImageFailed(true)}
+              />
+            ) : (
+              <AppIcon
+                name="user"
+                size={theme.iconSize.lg}
+                color={theme.colors.textSecondary}
+              />
+            )}
           </View>
-          <View style={[styles.row, { gap: theme.spacing.md }]}>
-            <AppIcon name="shield" color={theme.colors.textSecondary} />
-            <AppText style={styles.flex} color={theme.colors.textSecondary}>
-              Signed in securely. Your session is stored in the device keychain.
+          <View style={[styles.center, { gap: theme.spacing.xs }]}>
+            <AppText variant="title" style={styles.textCenter}>
+              {displayName(user)}
             </AppText>
+            <View
+              style={{
+                backgroundColor: theme.colors.surfaceMuted,
+                borderRadius: theme.radius.pill,
+                paddingHorizontal: theme.spacing.md,
+                paddingVertical: theme.spacing.xs,
+              }}
+            >
+              <AppText variant="caption" color={theme.colors.textSecondary}>
+                @{user.username}
+              </AppText>
+            </View>
           </View>
         </View>
 
-        <View
-          style={[
-            cardSurface(theme),
-            {
-              paddingHorizontal: theme.spacing.lg,
-              paddingVertical: theme.spacing.xs,
-            },
-          ]}
-        >
-          <ThemeToggle />
+        <View style={{ gap: theme.spacing.sm }}>
+          <AppText
+            variant="overline"
+            color={theme.colors.textMuted}
+            style={{ paddingHorizontal: theme.spacing.xs }}
+          >
+            ACCOUNT
+          </AppText>
+          <View style={cardSurface(theme)}>
+            <View
+              style={[
+                styles.row,
+                {
+                  padding: theme.spacing.lg,
+                  gap: theme.spacing.md,
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.iconBadge,
+                  {
+                    backgroundColor: theme.colors.primarySoft,
+                    borderRadius: theme.radius.sm,
+                  },
+                ]}
+              >
+                <AppIcon
+                  name="mail"
+                  size={theme.iconSize.sm}
+                  color={theme.colors.primary}
+                />
+              </View>
+              <View style={styles.flex}>
+                <AppText variant="caption" color={theme.colors.textMuted}>
+                  Email
+                </AppText>
+                <AppText style={styles.valueText}>{user.email}</AppText>
+              </View>
+            </View>
+            <View
+              style={[
+                styles.row,
+                styles.rowDivider,
+                {
+                  borderTopColor: theme.colors.border,
+                  padding: theme.spacing.lg,
+                  gap: theme.spacing.md,
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.iconBadge,
+                  {
+                    backgroundColor: theme.colors.surfaceMuted,
+                    borderRadius: theme.radius.sm,
+                  },
+                ]}
+              >
+                <AppIcon
+                  name="shield"
+                  size={theme.iconSize.sm}
+                  color={theme.colors.textSecondary}
+                />
+              </View>
+              <View style={styles.flex}>
+                <AppText variant="caption" color={theme.colors.textMuted}>
+                  Security
+                </AppText>
+                <AppText color={theme.colors.textSecondary}>
+                  Signed in securely. Your session is stored in the device
+                  keychain.
+                </AppText>
+              </View>
+            </View>
+          </View>
         </View>
 
-        <PrimaryButton
-          label={signingOut ? 'Logging out…' : 'Log out'}
-          icon="log-out"
-          variant="danger"
-          loading={signingOut}
-          onPress={onLogout}
-        />
-      </View>
-    </Screen>
+        <View style={{ gap: theme.spacing.sm }}>
+          <AppText
+            variant="overline"
+            color={theme.colors.textMuted}
+            style={{ paddingHorizontal: theme.spacing.xs }}
+          >
+            PREFERENCES
+          </AppText>
+          <View
+            style={[
+              cardSurface(theme),
+              {
+                paddingHorizontal: theme.spacing.lg,
+                paddingVertical: theme.spacing.sm,
+              },
+            ]}
+          >
+            <ThemeToggle />
+          </View>
+        </View>
+
+        <View style={{ paddingTop: theme.spacing.xs, gap: theme.spacing.md }}>
+          <PrimaryButton
+            label={signingOut ? 'Logging out…' : 'Log out'}
+            icon="log-out"
+            variant="danger"
+            loading={signingOut}
+            onPress={onLogout}
+          />
+          <AppText
+            variant="caption"
+            color={theme.colors.textMuted}
+            style={styles.textCenter}
+          >
+            PITCH · IPL Companion
+          </AppText>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   container: {
-    flex: 1,
+    flexGrow: 1,
     width: '100%',
-    maxWidth: 480,
+    maxWidth: 540,
     alignSelf: 'center',
   },
+  profileCard: { alignItems: 'center' },
   avatar: {
     width: AVATAR_SIZE,
     height: AVATAR_SIZE,
     borderRadius: AVATAR_SIZE / 2,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'center',
     overflow: 'hidden',
   },
   avatarImage: { width: AVATAR_SIZE, height: AVATAR_SIZE },
   center: { alignItems: 'center' },
   textCenter: { textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center' },
+  rowDivider: { borderTopWidth: StyleSheet.hairlineWidth },
+  iconBadge: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  valueText: { fontWeight: '600' },
   flex: { flex: 1 },
 });

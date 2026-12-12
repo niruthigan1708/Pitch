@@ -35,12 +35,25 @@ export function ThemeToggle() {
         },
       ]}
     >
-      <AppIcon
-        name={isDark ? 'moon' : 'sun'}
-        color={theme.colors.textSecondary}
-      />
+      <View
+        style={[
+          styles.iconBadge,
+          {
+            backgroundColor: isDark
+              ? theme.colors.primarySoft
+              : theme.colors.surfaceMuted,
+            borderRadius: theme.radius.sm,
+          },
+        ]}
+      >
+        <AppIcon
+          name={isDark ? 'moon' : 'sun'}
+          size={theme.iconSize.sm}
+          color={isDark ? theme.colors.primary : theme.colors.textSecondary}
+        />
+      </View>
       <View style={styles.flex}>
-        <AppText>Dark mode</AppText>
+        <AppText style={styles.label}>Dark mode</AppText>
         <AppText variant="caption" color={theme.colors.textSecondary}>
           {isDark ? 'On' : 'Off'} · remembered on this device
         </AppText>
@@ -76,6 +89,13 @@ export function ThemeToggle() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
+  iconBadge: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: { fontWeight: '600' },
   flex: { flex: 1 },
   track: {
     width: TRACK_WIDTH,

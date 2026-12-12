@@ -15,6 +15,7 @@ import { Notice } from '../../../shared/components/Notice';
 import { PrimaryButton } from '../../../shared/components/PrimaryButton';
 import { TextButton } from '../../../shared/components/TextButton';
 import { getErrorMessage } from '../../../shared/utils/apiError';
+import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { useRegisterMutation } from '../api/authApi';
 
@@ -122,50 +123,75 @@ export function RegisterScreen({ navigation }: Props) {
   });
 
   return (
-    <FormScreen edges={['bottom', 'left', 'right']}>
-      <AppText color={theme.colors.textSecondary}>
-        Create a PITCH account to save favourites and keep a cricket diary.
-      </AppText>
-      {submitError ? <Notice tone="error" message={submitError} /> : null}
+    <FormScreen edges={['bottom', 'left', 'right']} align="top">
+      <View
+        style={[
+          cardSurface(theme, true),
+          { padding: theme.spacing.xl, gap: theme.spacing.lg },
+        ]}
+      >
+        <View style={{ gap: theme.spacing.xxs }}>
+          <AppText variant="overline" color={theme.colors.primary}>
+            NEW ACCOUNT
+          </AppText>
+          <AppText variant="title" accessibilityRole="header">
+            Join PITCH
+          </AppText>
+          <AppText color={theme.colors.textSecondary}>
+            Create an account to save favourites and keep a cricket diary.
+          </AppText>
+        </View>
+        {submitError ? <Notice tone="error" message={submitError} /> : null}
 
-      {FIELDS.map(field => (
-        <Controller
-          key={field.name}
-          control={control}
-          name={field.name}
-          render={({ field: { onChange, onBlur, value } }) => (
-            <FormTextField
-              label={field.label}
-              placeholder={field.placeholder}
-              secure={field.secure}
-              autoCapitalize={field.autoCapitalize}
-              autoCorrect={false}
-              keyboardType={field.keyboardType}
-              autoComplete={field.autoComplete}
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              error={errors[field.name]?.message}
+        <View style={{ gap: theme.spacing.md }}>
+          {FIELDS.map(field => (
+            <Controller
+              key={field.name}
+              control={control}
+              name={field.name}
+              render={({ field: { onChange, onBlur, value } }) => (
+                <FormTextField
+                  label={field.label}
+                  placeholder={field.placeholder}
+                  secure={field.secure}
+                  autoCapitalize={field.autoCapitalize}
+                  autoCorrect={false}
+                  keyboardType={field.keyboardType}
+                  autoComplete={field.autoComplete}
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  error={errors[field.name]?.message}
+                />
+              )}
             />
-          )}
-        />
-      ))}
+          ))}
+        </View>
 
-      <PrimaryButton
-        label={isSubmitting ? 'Creating account…' : 'Create account'}
-        icon="user-plus"
-        loading={isSubmitting}
-        onPress={onSubmit}
-      />
-      <View style={styles.footer}>
-        <AppText color={theme.colors.textSecondary}>
-          Already have an account?
-        </AppText>
-        <TextButton
-          label="Sign in"
-          disabled={isSubmitting}
-          onPress={() => navigation.popTo('Login')}
+        <PrimaryButton
+          label={isSubmitting ? 'Creating account…' : 'Create account'}
+          icon="user-plus"
+          loading={isSubmitting}
+          onPress={onSubmit}
         />
+        <View
+          style={[
+            styles.footer,
+            {
+              borderTopColor: theme.colors.border,
+              paddingTop: theme.spacing.md,
+            },
+          ]}
+        >
+          <AppText color={theme.colors.textSecondary}>
+            Already have an account?
+          </AppText>
+          <TextButton
+            label="Sign in"
+            disabled={isSubmitting}
+            onPress={() => navigation.popTo('Login')}
+          />
+        </View>
       </View>
     </FormScreen>
   );
@@ -177,5 +203,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexWrap: 'wrap',
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
 });
