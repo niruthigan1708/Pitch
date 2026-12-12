@@ -1,14 +1,11 @@
 import type { CatalogItem } from '../item';
 
 /**
- * My XI domain logic: pick 11 players, at most 4 overseas, one captain.
+ * My XI domain logic: pick 11 players from any team or country, and a captain.
  * Pure: no Redux, storage or React, so every rule is unit tested.
  */
 
 export const XI_SIZE = 11;
-export const MAX_OVERSEAS = 4;
-/** IPL rules: players from any other country count as overseas. */
-export const HOME_NATIONALITY = 'India';
 
 /** What is saved for each pick: enough to draw the XI offline. */
 export interface XiPlayer {
@@ -16,9 +13,8 @@ export interface XiPlayer {
   title: string;
   subtitle: string;
   imageUrl?: string;
-  /** Empty when the data has no nationality. */
+  /** Empty when the data has no nationality. Shown only, never a rule. */
   nationality: string;
-  overseas: boolean;
 }
 
 export interface MyXiState {
@@ -28,12 +24,6 @@ export interface MyXiState {
 }
 
 export const initialMyXiState: MyXiState = { players: [], captainId: null };
-
-/** Unknown nationality is not counted as overseas. */
-export function isOverseas(nationality: string): boolean {
-  const value = nationality.trim().toLowerCase();
-  return value.length > 0 && value !== HOME_NATIONALITY.toLowerCase();
-}
 
 /**
  * Nationality from the "Nationality" fact, or else from the subtitle
@@ -50,15 +40,17 @@ export function nationalityOf(
   return parts.length > 1 ? parts[parts.length - 1] : '';
 }
 
-export function toXiPlayer(item: CatalogItem): XiPlayer {
-  const nationality = nationalityOf(item);
+/** Works with a full CatalogItem (Details) or a list card item (picker). */
+export function toXiPlayer(
+  item: Pick<CatalogItem, 'id' | 'title' | 'subtitle' | 'imageUrl'> &
+    Partial<Pick<CatalogItem, 'facts'>>,
+): XiPlayer {
   return {
     id: item.id,
     title: item.title,
     subtitle: item.subtitle,
     ...(item.imageUrl ? { imageUrl: item.imageUrl } : {}),
-    nationality,
-    overseas: isOverseas(nationality),
+    nationality: nationalityOf(item),
   };
 }
 
@@ -66,13 +58,18 @@ export function isInXi(state: MyXiState, playerId: string): boolean {
   return state.players.some(player => player.id === playerId);
 }
 
-export function overseasCount(state: MyXiState): number {
-  return state.players.filter(player => player.overseas).length;
+/** How many different countries the XI has players from. */
+export function countryCount(state: MyXiState): number {
+  return new Set(
+    state.players
+      .map(player => player.nationality.trim().toLowerCase())
+      .filter(Boolean),
+  ).size;
 }
 
 export type AddCheck =
   | { ok: true }
-  | { ok: false; reason: 'already-in' | 'full' | 'overseas-limit' };
+  | { ok: false; reason: 'already-in' | 'full' };
 
 /** Whether a player can be added, and why not. */
 export function checkCanAdd(state: MyXiState, player: XiPlayer): AddCheck {
@@ -81,9 +78,6 @@ export function checkCanAdd(state: MyXiState, player: XiPlayer): AddCheck {
   }
   if (state.players.length >= XI_SIZE) {
     return { ok: false, reason: 'full' };
-  }
-  if (player.overseas && overseasCount(state) >= MAX_OVERSEAS) {
-    return { ok: false, reason: 'overseas-limit' };
   }
   return { ok: true };
 }
@@ -96,8 +90,6 @@ export function addBlockedMessage(
       return 'This player is already in your XI.';
     case 'full':
       return `Your XI already has ${XI_SIZE} players. Remove one to make room.`;
-    case 'overseas-limit':
-      return `Your XI already has ${MAX_OVERSEAS} overseas players, the most allowed. Remove one to add another.`;
   }
 }
 
@@ -133,7 +125,7 @@ export function setCaptain(
 
 export interface XiSummary {
   count: number;
-  overseas: number;
+  countries: number;
   hasCaptain: boolean;
   complete: boolean;
   /** Next step for the user, or a "ready" message. */
@@ -142,7 +134,7 @@ export interface XiSummary {
 
 export function summarizeXi(state: MyXiState): XiSummary {
   const count = state.players.length;
-  const overseas = overseasCount(state);
+  const countries = countryCount(state);
   const hasCaptain = state.captainId !== null && isInXi(state, state.captainId);
   const complete = count === XI_SIZE && hasCaptain;
   const remaining = XI_SIZE - count;
@@ -156,7 +148,7 @@ export function summarizeXi(state: MyXiState): XiSummary {
   } else {
     status = 'Choose a captain to complete your XI.';
   }
-  return { count, overseas, hasCaptain, complete, status };
+  return { count, countries, hasCaptain, complete, status };
 }
 
 function nonEmptyString(value: unknown): value is string {
@@ -171,23 +163,20 @@ function sanitizeXiPlayer(raw: unknown): XiPlayer | null {
   if (!nonEmptyString(entry.id) || !nonEmptyString(entry.title)) {
     return null;
   }
-  const nationality =
-    typeof entry.nationality === 'string' ? entry.nationality : '';
   return {
     id: entry.id,
     title: entry.title,
     subtitle: typeof entry.subtitle === 'string' ? entry.subtitle : '',
     ...(nonEmptyString(entry.imageUrl) ? { imageUrl: entry.imageUrl } : {}),
-    nationality,
-    // Recomputed, so saved data can never break the overseas rule's input.
-    overseas: isOverseas(nationality),
+    nationality: typeof entry.nationality === 'string' ? entry.nationality : '',
   };
 }
 
 /**
  * Rebuilds a valid XI from whatever was read from storage. Bad entries and
- * duplicates are dropped, and the rules (11 players, 4 overseas) are applied
- * again in order, so a tampered or old save can never exceed them.
+ * duplicates are dropped, and the 11-player limit is applied again in order,
+ * so a tampered or old save can never exceed it. Fields from older versions
+ * (such as the removed overseas flag) are ignored.
  */
 export function rehydrateMyXi(raw: unknown): MyXiState {
   if (typeof raw !== 'object' || raw === null) {

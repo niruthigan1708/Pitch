@@ -3,9 +3,8 @@ import {
   addBlockedMessage,
   addPlayer,
   checkCanAdd,
+  countryCount,
   initialMyXiState,
-  isOverseas,
-  MAX_OVERSEAS,
   nationalityOf,
   rehydrateMyXi,
   removePlayer,
@@ -23,7 +22,6 @@ function player(id: string, nationality = 'India'): XiPlayer {
     title: `Player ${id}`,
     subtitle: `Batsman · ${nationality}`,
     nationality,
-    overseas: isOverseas(nationality),
   };
 }
 
@@ -31,30 +29,24 @@ function xiOf(players: XiPlayer[]): MyXiState {
   return players.reduce(addPlayer, initialMyXiState);
 }
 
-const indians = (count: number, from = 0) =>
-  Array.from({ length: count }, (_, i) => player(`in${from + i}`));
-const overseas = (count: number, from = 0) =>
-  Array.from({ length: count }, (_, i) => player(`os${from + i}`, 'Australia'));
+const players = (count: number, nationality = 'India', from = 0) =>
+  Array.from({ length: count }, (_, i) =>
+    player(`${nationality}-${from + i}`, nationality),
+  );
 
-describe('overseas detection', () => {
-  it('treats India as home and any other country as overseas', () => {
-    expect(isOverseas('India')).toBe(false);
-    expect(isOverseas(' india ')).toBe(false);
-    expect(isOverseas('South Africa')).toBe(true);
-    expect(isOverseas('')).toBe(false);
-  });
+describe('nationality', () => {
+  const base: CatalogItem = {
+    id: '1',
+    kind: 'player',
+    title: 'Kusal Mendis',
+    subtitle: 'Batsman · Sri Lanka',
+    description: '',
+    facts: [],
+    baseRating: 3,
+  };
 
   it('reads nationality from facts, then from the subtitle', () => {
-    const base: CatalogItem = {
-      id: '1',
-      kind: 'player',
-      title: 'Faf du Plessis',
-      subtitle: 'Batsman · South Africa',
-      description: '',
-      facts: [],
-      baseRating: 3,
-    };
-    expect(nationalityOf(base)).toBe('South Africa');
+    expect(nationalityOf(base)).toBe('Sri Lanka');
     expect(
       nationalityOf({
         ...base,
@@ -62,31 +54,43 @@ describe('overseas detection', () => {
       }),
     ).toBe('New Zealand');
     expect(nationalityOf({ ...base, subtitle: 'Batsman' })).toBe('');
-    expect(toXiPlayer(base).overseas).toBe(true);
+  });
+
+  it('builds a pick from a list item or a full item', () => {
+    expect(toXiPlayer(base)).toEqual({
+      id: '1',
+      title: 'Kusal Mendis',
+      subtitle: 'Batsman · Sri Lanka',
+      nationality: 'Sri Lanka',
+    });
+  });
+
+  it('counts distinct countries, ignoring unknown ones', () => {
+    const xi = xiOf([
+      player('a', 'Sri Lanka'),
+      player('b', 'sri lanka'),
+      player('c', 'India'),
+      player('d', ''),
+    ]);
+    expect(countryCount(xi)).toBe(2);
   });
 });
 
 describe('picking the XI', () => {
+  it('allows players from any country, with no overseas limit', () => {
+    const xi = xiOf([
+      ...players(5, 'Sri Lanka'),
+      ...players(3, 'Australia'),
+      ...players(3, 'England'),
+    ]);
+    expect(xi.players).toHaveLength(XI_SIZE);
+  });
+
   it('adds players up to 11 and then refuses', () => {
-    const full = xiOf(indians(XI_SIZE));
-    expect(full.players).toHaveLength(XI_SIZE);
+    const full = xiOf(players(XI_SIZE));
     const extra = player('extra');
     expect(checkCanAdd(full, extra)).toEqual({ ok: false, reason: 'full' });
     expect(addPlayer(full, extra)).toBe(full);
-  });
-
-  it('allows at most 4 overseas players', () => {
-    const four = xiOf(overseas(MAX_OVERSEAS));
-    const fifth = player('os-fifth', 'England');
-    expect(checkCanAdd(four, fifth)).toEqual({
-      ok: false,
-      reason: 'overseas-limit',
-    });
-    expect(addPlayer(four, fifth)).toBe(four);
-    // An Indian player can still be added.
-    expect(addPlayer(four, player('in-ok')).players).toHaveLength(
-      MAX_OVERSEAS + 1,
-    );
   });
 
   it('never adds the same player twice', () => {
@@ -99,7 +103,6 @@ describe('picking the XI', () => {
 
   it('explains every blocked reason', () => {
     expect(addBlockedMessage('full')).toMatch(/11 players/);
-    expect(addBlockedMessage('overseas-limit')).toMatch(/4 overseas/);
     expect(addBlockedMessage('already-in')).toMatch(/already/);
   });
 });
@@ -127,20 +130,20 @@ describe('summary', () => {
     expect(empty.complete).toBe(false);
     expect(empty.status).toBe('Pick 11 more players and choose a captain.');
 
-    const full = xiOf([...overseas(4), ...indians(7)]);
+    const full = xiOf([...players(6, 'Sri Lanka'), ...players(5, 'India')]);
     const noCaptain = summarizeXi(full);
     expect(noCaptain).toMatchObject({
       count: 11,
-      overseas: 4,
+      countries: 2,
       complete: false,
     });
     expect(noCaptain.status).toBe('Choose a captain to complete your XI.');
 
-    const done = summarizeXi(setCaptain(full, 'in0'));
+    const done = summarizeXi(setCaptain(full, 'Sri Lanka-0'));
     expect(done.complete).toBe(true);
     expect(done.status).toBe('Your XI is complete.');
 
-    expect(summarizeXi(setCaptain(xiOf(indians(10)), 'in0')).status).toBe(
+    expect(summarizeXi(setCaptain(xiOf(players(10)), 'India-0')).status).toBe(
       'Pick 1 more player.',
     );
   });
@@ -149,7 +152,7 @@ describe('summary', () => {
 describe('restoring a saved XI', () => {
   it('restores a valid save', () => {
     const saved = setCaptain(
-      xiOf([player('a'), player('b', 'Australia')]),
+      xiOf([player('a'), player('b', 'Sri Lanka')]),
       'b',
     );
     expect(rehydrateMyXi(JSON.parse(JSON.stringify(saved)))).toEqual(saved);
@@ -161,20 +164,28 @@ describe('restoring a saved XI', () => {
     }
   });
 
-  it('re-applies the rules to a tampered save', () => {
+  it('drops the old overseas flag from earlier saves', () => {
+    const old = {
+      players: [{ ...player('a', 'Sri Lanka'), overseas: true }],
+      captainId: 'a',
+    };
+    expect(rehydrateMyXi(old)).toEqual({
+      players: [player('a', 'Sri Lanka')],
+      captainId: 'a',
+    });
+  });
+
+  it('re-applies the 11-player limit to a tampered save', () => {
     const tampered = {
       players: [
-        ...overseas(6).map(p => ({ ...p, overseas: false })), // lies about overseas
-        player('in0'),
-        player('in0'), // duplicate
+        ...players(14, 'Sri Lanka'),
+        player('Sri Lanka-0', 'Sri Lanka'), // duplicate
         { id: '', title: 'bad' },
-        ...indians(10, 1),
       ],
       captainId: 'not-in-xi',
     };
     const xi = rehydrateMyXi(tampered);
     expect(xi.players).toHaveLength(XI_SIZE);
-    expect(summarizeXi(xi).overseas).toBe(MAX_OVERSEAS);
     expect(new Set(xi.players.map(p => p.id)).size).toBe(XI_SIZE);
     expect(xi.captainId).toBeNull();
   });

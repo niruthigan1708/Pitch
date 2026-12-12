@@ -2,11 +2,7 @@ import React, { useCallback } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
-import {
-  MAX_OVERSEAS,
-  XI_SIZE,
-  type XiPlayer,
-} from '../../../domain/myXi/myXi';
+import { XI_SIZE, type XiPlayer } from '../../../domain/myXi/myXi';
 import type { MyXiStackScreenProps } from '../../../navigation/types';
 import {
   AppIcon,
@@ -53,7 +49,7 @@ export function MyXiScreen({ navigation }: Props) {
     [xi.captainId, openDetails],
   );
 
-  const browse = () => navigation.navigate('Home', { screen: 'HomeList' });
+  const pickPlayers = () => navigation.navigate('MyXiPicker');
 
   if (xi.players.length === 0) {
     return (
@@ -64,10 +60,10 @@ export function MyXiScreen({ navigation }: Props) {
         <StatusView
           icon="users"
           title="Pick your XI"
-          message={`Open any player and tap "Add to My XI". Pick ${XI_SIZE} players, at most ${MAX_OVERSEAS} from overseas, then choose a captain.`}
-          actionLabel="Browse players"
-          actionIcon="search"
-          onAction={browse}
+          message={`Pick any ${XI_SIZE} players from any team or country, then choose a captain. Search by name, country or role.`}
+          actionLabel="Add players"
+          actionIcon="user-plus"
+          onAction={pickPlayers}
         />
       </SafeAreaView>
     );
@@ -98,8 +94,8 @@ export function MyXiScreen({ navigation }: Props) {
               />
               <Stat
                 icon="globe"
-                label="Overseas"
-                value={`${summary.overseas}/${MAX_OVERSEAS}`}
+                label="Countries"
+                value={String(summary.countries)}
               />
               <Stat
                 icon="award"
@@ -111,7 +107,7 @@ export function MyXiScreen({ navigation }: Props) {
               tone={summary.complete ? 'success' : 'info'}
               message={summary.status}
               actionLabel={summary.count < XI_SIZE ? 'Add players' : undefined}
-              onAction={summary.count < XI_SIZE ? browse : undefined}
+              onAction={summary.count < XI_SIZE ? pickPlayers : undefined}
             />
           </View>
         }
@@ -166,12 +162,7 @@ interface XiRowProps {
 function XiRow({ player, number, isCaptain, onOpen }: XiRowProps) {
   const theme = useTheme();
   const dispatch = useAppDispatch();
-  const tags = [
-    isCaptain ? 'Captain' : null,
-    player.overseas ? 'Overseas' : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const tags = isCaptain ? 'Captain' : '';
 
   return (
     <View

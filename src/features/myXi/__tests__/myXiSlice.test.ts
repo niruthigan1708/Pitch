@@ -5,7 +5,7 @@ import {
   setupStore,
   type RootState,
 } from '../../../app/store';
-import { isOverseas, type XiPlayer } from '../../../domain/myXi/myXi';
+import { XI_SIZE, type XiPlayer } from '../../../domain/myXi/myXi';
 import type { KeyValueStorage } from '../../../shared/utils/storage';
 import {
   myXiReducer,
@@ -23,17 +23,17 @@ function player(id: string, nationality = 'India'): XiPlayer {
     title: `Player ${id}`,
     subtitle: '',
     nationality,
-    overseas: isOverseas(nationality),
   };
 }
 
 describe('myXi slice', () => {
-  it('ignores a fifth overseas player', () => {
+  it('accepts any country and ignores a 12th player', () => {
     let state = myXiReducer(undefined, { type: 'init' });
-    for (const id of ['1', '2', '3', '4', '5']) {
-      state = myXiReducer(state, xiPlayerAdded(player(id, 'Australia')));
+    for (let i = 0; i < XI_SIZE + 1; i++) {
+      state = myXiReducer(state, xiPlayerAdded(player(String(i), 'Sri Lanka')));
     }
-    expect(state.players.map(p => p.id)).toEqual(['1', '2', '3', '4']);
+    expect(state.players).toHaveLength(XI_SIZE);
+    expect(state.players[XI_SIZE - 1].id).toBe(String(XI_SIZE - 1));
   });
 
   it('adds, sets captain and removes', () => {
@@ -75,7 +75,7 @@ describe('myXi slice', () => {
     const state = second.store.getState();
     expect(selectMyXi(state).captainId).toBe('b');
     expect(selectIsInXi(state, 'a')).toBe(true);
-    expect(selectXiSummary(state)).toMatchObject({ count: 2, overseas: 1 });
+    expect(selectXiSummary(state)).toMatchObject({ count: 2, countries: 2 });
     second.detach();
 
     // Corrupt data falls back to an empty XI instead of crashing.

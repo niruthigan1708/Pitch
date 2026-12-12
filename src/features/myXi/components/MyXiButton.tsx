@@ -9,7 +9,6 @@ import type { CatalogItem } from '../../../domain/item';
 import {
   addBlockedMessage,
   checkCanAdd,
-  MAX_OVERSEAS,
   toXiPlayer,
   XI_SIZE,
 } from '../../../domain/myXi/myXi';
@@ -51,8 +50,7 @@ export function MyXiButton({ item }: { item: CatalogItem }) {
         testID="my-xi-toggle"
       />
       <AppText variant="caption" color={theme.colors.textSecondary}>
-        {player.overseas ? 'Overseas player · ' : ''}My XI: {summary.count}/
-        {XI_SIZE} players, {summary.overseas}/{MAX_OVERSEAS} overseas
+        My XI: {summary.count}/{XI_SIZE} players. Any team, any country.
       </AppText>
     </View>
   );
