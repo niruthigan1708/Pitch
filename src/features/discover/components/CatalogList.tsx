@@ -18,6 +18,7 @@ import { filterByQuery } from '../../../domain/catalog/search';
 import { AppText } from '../../../shared/components/AppText';
 import { Notice } from '../../../shared/components/Notice';
 import { PrimaryButton } from '../../../shared/components/PrimaryButton';
+import { CatalogListSkeleton } from '../../../shared/components/Skeleton';
 import { StatusView } from '../../../shared/components/StatusView';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { KIND_META } from '../kindMeta';
@@ -52,6 +53,11 @@ export interface CatalogListProps {
   /** Search text; while searching, the remaining pages load automatically. */
   query?: string;
   onClearQuery?: () => void;
+  /** Optional extra filter predicate (e.g. player role chip). */
+  extraFilter?: (item: CatalogItem) => boolean;
+  /** True when an extra filter is active, to load remaining pages and show clear state. */
+  hasActiveFilter?: boolean;
+  onClearFilters?: () => void;
   /** Replaces the heart on each card (the My XI picker uses an add button). */
   renderTrailing?: (item: CatalogItem) => React.ReactNode;
 }
@@ -72,6 +78,9 @@ export function CatalogList({
   onLoadMore,
   query = '',
   onClearQuery,
+  extraFilter,
+  hasActiveFilter = false,
+  onClearFilters,
   renderTrailing,
 }: CatalogListProps) {
   const theme = useTheme();
@@ -80,14 +89,18 @@ export function CatalogList({
   const meta = KIND_META[kind];
 
   const searching = query.trim().length > 0;
-  const visible = useMemo(() => filterByQuery(items, query), [items, query]);
+  const filtering = searching || hasActiveFilter;
+  const visible = useMemo(() => {
+    const byQuery = filterByQuery(items, query);
+    return extraFilter ? byQuery.filter(extraFilter) : byQuery;
+  }, [items, query, extraFilter]);
 
-  // A search should cover every squad, not only the pages loaded so far.
+  // A search or role filter should cover every squad, not only the pages loaded so far.
   useEffect(() => {
-    if (searching && hasMore && !isFetchingMore && !failed) {
+    if (filtering && hasMore && !isFetchingMore && !failed) {
       onLoadMore?.();
     }
-  }, [searching, hasMore, isFetchingMore, failed, onLoadMore]);
+  }, [filtering, hasMore, isFetchingMore, failed, onLoadMore]);
 
   const renderItem = useCallback(
     ({ item }: { item: CatalogItem }) => (
@@ -104,7 +117,7 @@ export function CatalogList({
 
   if (isLoading && items.length === 0) {
     return (
-      <StatusView loading title={`Loading ${meta.plural.toLowerCase()}…`} />
+      <CatalogListSkeleton label={`Loading ${meta.plural.toLowerCase()}…`} />
     );
   }
 
@@ -132,15 +145,19 @@ export function CatalogList({
     );
   }
 
-  if (searching && visible.length === 0 && !(hasMore || isFetchingMore)) {
+  if (filtering && visible.length === 0 && !(hasMore || isFetchingMore)) {
     return (
       <StatusView
         icon="search"
-        title={`No ${meta.plural.toLowerCase()} match "${query.trim()}"`}
+        title={
+          searching
+            ? `No ${meta.plural.toLowerCase()} match "${query.trim()}"`
+            : `No matching ${meta.plural.toLowerCase()}`
+        }
         message={SEARCH_HINTS[kind]}
-        actionLabel="Clear search"
+        actionLabel={searching ? 'Clear search' : 'Clear filters'}
         actionIcon="x"
-        onAction={onClearQuery}
+        onAction={onClearFilters ?? onClearQuery}
       />
     );
   }
@@ -166,12 +183,12 @@ export function CatalogList({
     >
       <ActivityIndicator color={theme.colors.primary} />
       <AppText color={theme.colors.textSecondary}>
-        {searching
+        {filtering
           ? 'Searching more squads…'
           : `Loading more ${meta.plural.toLowerCase()}…`}
       </AppText>
     </View>
-  ) : hasMore && onLoadMore && !searching ? (
+  ) : hasMore && onLoadMore && !filtering ? (
     <View style={{ padding: theme.spacing.lg }}>
       <PrimaryButton
         label={`Load more ${meta.plural.toLowerCase()}`}

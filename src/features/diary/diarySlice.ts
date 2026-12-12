@@ -60,3 +60,12 @@ export const selectEntryCountForItem = (
 ): number =>
   Object.values(state.diary.byId).filter(entry => entry.itemKey === itemKey)
     .length;
+
+/** Latest diary entries across all favourites, newest date first. */
+export const selectRecentDiaryEntries = createSelector(
+  [selectDiaryState],
+  diary =>
+    Object.values(diary.byId)
+      .sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt - a.updatedAt)
+      .slice(0, 5),
+);

@@ -44,3 +44,42 @@ export function filterByQuery<
   // Array.prototype.sort is stable, so the original order is kept within groups.
   return matches.sort((a, b) => startsWith(a) - startsWith(b));
 }
+
+export type PlayerRoleFilter =
+  | 'all'
+  | 'batsman'
+  | 'bowler'
+  | 'all-rounder'
+  | 'wicketkeeper';
+
+export const PLAYER_ROLE_OPTIONS: readonly {
+  value: PlayerRoleFilter;
+  label: string;
+}[] = [
+  { value: 'all', label: 'All roles' },
+  { value: 'batsman', label: 'Batsman' },
+  { value: 'bowler', label: 'Bowler' },
+  { value: 'all-rounder', label: 'All-Rounder' },
+  { value: 'wicketkeeper', label: 'Wicketkeeper' },
+];
+
+/** Matches player role chips against the mapped subtitle (e.g. "Pace Bowler · India"). */
+export function matchesPlayerRole(
+  item: Pick<ItemSummary, 'subtitle'>,
+  role: PlayerRoleFilter,
+): boolean {
+  if (role === 'all') {
+    return true;
+  }
+  const sub = normalizeSearchText(item.subtitle);
+  switch (role) {
+    case 'batsman':
+      return sub.includes('batsman') || sub.includes('batter');
+    case 'bowler':
+      return sub.includes('bowler');
+    case 'all-rounder':
+      return sub.includes('all-rounder') || sub.includes('all rounder');
+    case 'wicketkeeper':
+      return sub.includes('wicketkeeper') || sub.includes('wicket keeper');
+  }
+}

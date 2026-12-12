@@ -1,4 +1,9 @@
-import { filterByQuery, matchesQuery, normalizeSearchText } from '../search';
+import {
+  filterByQuery,
+  matchesPlayerRole,
+  matchesQuery,
+  normalizeSearchText,
+} from '../search';
 
 const items = [
   { title: 'Matheesha Pathirana', subtitle: 'Bowler · Sri Lanka' },
@@ -46,5 +51,26 @@ describe('search', () => {
 
   it('returns nothing when no item matches', () => {
     expect(filterByQuery(items, 'zzz')).toEqual([]);
+  });
+
+  it('matches player role chips including multi-word roles', () => {
+    expect(
+      matchesPlayerRole({ subtitle: 'Pace Bowler · India' }, 'bowler'),
+    ).toBe(true);
+    expect(
+      matchesPlayerRole({ subtitle: 'Wicket Keeper · India' }, 'wicketkeeper'),
+    ).toBe(true);
+    expect(
+      matchesPlayerRole({ subtitle: 'All-Rounder · Sri Lanka' }, 'all-rounder'),
+    ).toBe(true);
+    expect(matchesPlayerRole({ subtitle: 'Batsman · India' }, 'batsman')).toBe(
+      true,
+    );
+    expect(matchesPlayerRole({ subtitle: 'Batsman · India' }, 'bowler')).toBe(
+      false,
+    );
+    expect(matchesPlayerRole({ subtitle: 'Batsman · India' }, 'all')).toBe(
+      true,
+    );
   });
 });

@@ -12,7 +12,15 @@ import { CatalogList, type CatalogListProps } from './CatalogList';
 
 type SegmentListProps = {
   onPressItem: (item: ItemSummary) => void;
-} & Pick<CatalogListProps, 'query' | 'onClearQuery' | 'renderTrailing'>;
+} & Pick<
+  CatalogListProps,
+  | 'query'
+  | 'onClearQuery'
+  | 'extraFilter'
+  | 'hasActiveFilter'
+  | 'onClearFilters'
+  | 'renderTrailing'
+>;
 
 /** Teams: one API call for all 10 IPL teams. */
 export function TeamsList({ onPressItem, ...search }: SegmentListProps) {
