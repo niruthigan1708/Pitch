@@ -11,6 +11,7 @@ Data comes from [TheSportsDB](https://www.thesportsdb.com/) (players, teams, gro
 - **Details**: receives only an ID through navigation and loads its own data. It has a favourite toggle.
 - **Favourites**: saved on the device, so they survive closing and reopening the app. Removing a favourite that has diary entries asks for confirmation first.
 - **Diary (twist)**: add, edit and delete notes with an optional photo on any favourite. Photos come from the camera or the gallery and are copied into app storage. Camera permission is handled for granted, denied, blocked (with an Open settings action) and unavailable. Cancelling the picker is not treated as an error.
+- **My XI**: pick your own XI from IPL players on their Details screen ("Add to My XI"). The XI has at most 11 players and at most 4 overseas players (anyone not from India), and you choose a captain. The My XI tab shows the counts and what is still missing, and the XI is saved on the device. A blocked pick explains why.
 - **Offline-friendly data**: API results are cached on the device, and bundled seed data is used if the API is unreachable or rate-limited.
 - **Dark mode (bonus)**: a toggle on Profile, remembered across restarts. Both palettes are contrast-checked in tests.
 - **Accessibility and layout**: Feather icons only, touch targets of at least 48dp, screen-reader labels, and a responsive layout (one column on phones, two on tablets).
@@ -69,15 +70,15 @@ src/
   app/           store, root reducer, persistence, providers, App root
   navigation/    auth stack, tabs, Home/Favourites stacks, typed route params
   domain/        pure TypeScript: types, mappers, rules (no React, fully unit-tested)
-    auth/ catalog/ diary/ favourites/ preferences/
+    auth/ catalog/ diary/ favourites/ myXi/ preferences/
   features/      one folder per feature: screens, components, api, services, slices
-    auth/ discover/ favourites/ diary/ preferences/ profile/
+    auth/ discover/ favourites/ diary/ myXi/ preferences/ profile/
   shared/        reusable UI components, config (env), utils (storage)
   theme/         colour, spacing, typography tokens; light and dark palettes
 ```
 
 - **Feature folders** keep each feature's screens, components and state together.
-- **Domain layer** (`src/domain`) holds the business rules as pure functions: mapping API responses, cache freshness, the diary cascade when a favourite is removed, photo-picking outcomes, and theme preference restore. Most tests target this layer because it needs no device.
+- **Domain layer** (`src/domain`) holds the business rules as pure functions: mapping API responses, cache freshness, the diary cascade when a favourite is removed, the My XI rules, photo-picking outcomes, and theme preference restore. Most tests target this layer because it needs no device.
 - **Native code behind services**: Keychain, MMKV, the image picker and the file system are wrapped in small services, so screens and reducers don't call native modules directly, and tests can mock them.
 
 ### Data flow: API, then cache, then seed fallback
@@ -93,7 +94,7 @@ The app uses **Redux Toolkit** with **RTK Query**.
 
 - **RTK Query** handles server data: loading, error, retry and caching for each request. Screens just call a hook and get `data`, `isLoading` and `isError` back, with no hand-written loading flags or effects.
 - **Plain Redux slices** handle data that belongs to the user: the session, favourites, diary entries and the theme preference.
-- **Persistence**: the favourites, diary and preferences slices are saved to MMKV (a fast on-device key-value store) whenever they change, and loaded back at start-up. Saved data is checked as it loads, so a corrupt or old value falls back to a safe default instead of crashing.
+- **Persistence**: the favourites, diary, My XI and preferences slices are saved to MMKV (a fast on-device key-value store) whenever they change, and loaded back at start-up. Saved data is checked as it loads, so a corrupt or old value falls back to a safe default instead of crashing.
 - **Secrets**: the auth token is stored in Keychain (encrypted secure storage), never in MMKV.
 
 ## Key decisions
@@ -122,13 +123,14 @@ _To be written._
 
 ## Testing
 
-Jest unit tests cover the domain logic and the reducers: auth validation and session restore, API mapping and fallback, favourites, the diary reducer and cascade, photo cleanup, permission outcomes, theme preference, and colour contrast for both palettes. Run them with `npm test`.
+Jest unit tests cover the domain logic and the reducers: auth validation and session restore, API mapping and fallback, favourites, the diary reducer and cascade, photo cleanup, permission outcomes, the My XI rules (11 players, 4 overseas, captain) and restore, theme preference, and colour contrast for both palettes. Run them with `npm test`.
 
 ## Known limitations
 
 - Register is simulated: DummyJSON does not create real accounts, so only its test users can sign in.
 - Favourites and diary entries are stored per device, not per account. Another user who signs in on the same device sees the same data.
 - TheSportsDB's free key is rate-limited. When limits are hit, the app shows cached or bundled seed data, which may be out of date.
+- My XI decides "overseas" from the player's nationality in TheSportsDB. A player with no nationality there is not counted as overseas.
 - Android was tested on an emulator. iOS has not been tested on a device.
 
 ## Roadmap
@@ -139,7 +141,6 @@ Jest unit tests cover the domain logic and the reducers: auth validation and ses
 - Ball-by-ball scoring
 - Scorecards, points table and stats
 - Player profile with batting and bowling style
-- My XI
 - Real multi-user play through our own backend
 
 ## Screenshots
