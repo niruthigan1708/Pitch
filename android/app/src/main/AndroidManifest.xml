@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Diary photos taken with the camera. The gallery uses the system photo
+         picker, which needs no permission. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Not every device has a camera; the app still installs and offers the gallery. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
       android:name=".MainApplication"
