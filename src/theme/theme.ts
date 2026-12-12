@@ -55,6 +55,35 @@ export const lightColors: ColorPalette = {
   tabInactive: '#72776C',
 };
 
+/**
+ * Dark palette: same roles as the light one. Primary turns light green so it
+ * stays readable as text on dark surfaces, with dark text on top of it.
+ * Contrast pairs are checked in theme.test.ts.
+ */
+export const darkColors: ColorPalette = {
+  primary: '#8FD694',
+  onPrimary: '#0B2810',
+  accent: '#FF8A80',
+  background: '#121411',
+  surface: '#1C1F1B',
+  surfaceMuted: '#2A2E28',
+  border: '#3C4139',
+  textPrimary: '#E3E4DD',
+  textSecondary: '#C4C8BC',
+  textMuted: '#A1A699',
+  danger: '#F2B8B5',
+  dangerSurface: '#3B1B19',
+  success: '#9AD7A3',
+  successSurface: '#16301D',
+  info: '#A8C7FA',
+  infoSurface: '#1A2B45',
+  warning: '#F5C26B',
+  warningSurface: '#3A2C10',
+  favourite: '#FF8A80',
+  favouriteSurface: '#3D1C1A',
+  tabInactive: '#A1A699',
+};
+
 export const spacing = {
   xxs: 2,
   xs: 4,
@@ -117,3 +146,4 @@ export function createTheme(colors: ColorPalette, dark = false): Theme {
 }
 
 export const lightTheme: Theme = createTheme(lightColors);
+export const darkTheme: Theme = createTheme(darkColors, true);
