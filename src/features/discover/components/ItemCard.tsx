@@ -8,7 +8,7 @@ import { useTheme } from '../../../theme/ThemeProvider';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { KIND_META } from '../kindMeta';
 
-const IMAGE_SIZE = 72;
+const IMAGE_SIZE = 64;
 
 interface ItemCardProps {
   item: ItemSummary;
@@ -70,15 +70,7 @@ function ItemCardComponent({ item, onPress, trailing }: ItemCardProps) {
               {item.subtitle}
             </AppText>
           ) : null}
-          {item.description ? (
-            <AppText
-              variant="caption"
-              color={theme.colors.textSecondary}
-              numberOfLines={2}
-            >
-              {item.description}
-            </AppText>
-          ) : null}
+          {/* The full description is on Details; cards stay short. */}
         </View>
       </Pressable>
       {trailing ?? <FavouriteButton item={item} />}
