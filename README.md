@@ -7,11 +7,11 @@ Data comes from [TheSportsDB](https://www.thesportsdb.com/) (players, teams, gro
 ## Features
 
 - **Sign in** with form validation (react-hook-form + zod). The session token is kept in the device's secure storage (Keychain / Android Keystore), so you stay signed in after a restart. Log out from Profile.
-- **Discover (Home)**: a Players / Teams / Grounds switch with cards and a search box. Search matches names, countries and roles (for example "sri lanka" or "bowler"), and loads the remaining squads automatically so it covers every team. Each list has loading, error-with-retry, empty and no-match states.
+- **Discover (Home)**: a Players / Teams / Grounds switch with compact cards (photo, name and one line of detail; the full story is on the Details screen) and a search box. Search matches names, countries and roles (for example "sri lanka" or "bowler"), and loads the remaining squads automatically so it covers every team. Each list has loading, error-with-retry, empty and no-match states.
 - **Details**: receives only an ID through navigation and loads its own data. It has a favourite toggle.
 - **Favourites**: saved on the device, so they survive closing and reopening the app. Removing a favourite that has diary entries asks for confirmation first.
-- **Diary (twist)**: add, edit and delete notes with an optional photo on any favourite. Photos come from the camera or the gallery and are copied into app storage. Camera permission is handled for granted, denied, blocked (with an Open settings action) and unavailable. Cancelling the picker is not treated as an error.
-- **My XI**: pick any 11 players from any team or country and choose a captain. Add players with one tap from the "Add players" screen (with the same search), or from a player's Details screen. The My XI tab shows the player count, how many countries are in the XI and what is still missing, and the XI is saved on the device.
+- **Diary (twist)**: add, edit and delete notes with an optional photo on any favourite. Each entry has a date, today by default, that you can change with a calendar (future days can't be picked), and entries are listed newest date first. Photos come from the camera or the gallery and are copied into app storage. Camera permission is handled for granted, denied, blocked (with an Open settings action) and unavailable. Cancelling the picker is not treated as an error.
+- **My XI**: pick any 11 players from any team or country and choose a captain. Add players with one tap from the "Add players" screen (with the same search), or from a player's Details screen. The My XI tab shows the player count, how many countries are in the XI and what is still missing, and the XI is saved on the device. Each player has a ⋮ menu to make them captain, move them up or down the order, swap them for another player in the same position, view details or remove them.
 - **Offline-friendly data**: API results are cached on the device, and bundled seed data is used if the API is unreachable or rate-limited.
 - **Dark mode (bonus)**: a toggle on Profile, remembered across restarts. Both palettes are contrast-checked in tests.
 - **Accessibility and layout**: Feather icons only, touch targets of at least 48dp, screen-reader labels, and a responsive layout (one column on phones, two on tablets).
@@ -123,7 +123,7 @@ _To be written._
 
 ## Testing
 
-Jest unit tests cover the domain logic and the reducers: auth validation and session restore, API mapping and fallback, favourites, the diary reducer and cascade, photo cleanup, permission outcomes, the My XI rules (11 players, captain) and restore, search matching, theme preference, and colour contrast for both palettes. Run them with `npm test`.
+Jest unit tests cover the domain logic and the reducers: auth validation and session restore, API mapping and fallback, favourites, the diary reducer and cascade, photo cleanup, permission outcomes, the My XI rules (11 players, captain, reordering and swapping) and restore, diary dates and the calendar grid, search matching, theme preference, and colour contrast for both palettes. Run them with `npm test`.
 
 ## Known limitations
 

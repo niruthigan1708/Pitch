@@ -112,6 +112,68 @@ export function removePlayer(state: MyXiState, playerId: string): MyXiState {
   };
 }
 
+/**
+ * Moves a player to a new position (0 = top). The index is clamped to the
+ * list, so "move up" on the first player changes nothing.
+ */
+export function movePlayer(
+  state: MyXiState,
+  playerId: string,
+  toIndex: number,
+): MyXiState {
+  const from = state.players.findIndex(player => player.id === playerId);
+  if (from === -1) {
+    return state;
+  }
+  const to = Math.max(0, Math.min(state.players.length - 1, toIndex));
+  if (to === from) {
+    return state;
+  }
+  const players = [...state.players];
+  const [moved] = players.splice(from, 1);
+  players.splice(to, 0, moved);
+  return { ...state, players };
+}
+
+export type SwapCheck =
+  | { ok: true }
+  | { ok: false; reason: 'not-in-xi' | 'already-in' };
+
+export function checkCanSwap(
+  state: MyXiState,
+  outId: string,
+  incoming: XiPlayer,
+): SwapCheck {
+  if (!isInXi(state, outId)) {
+    return { ok: false, reason: 'not-in-xi' };
+  }
+  if (isInXi(state, incoming.id)) {
+    return { ok: false, reason: 'already-in' };
+  }
+  return { ok: true };
+}
+
+/**
+ * Swaps a player out for one who is not in the XI. The new player takes the
+ * same position. If the player swapped out was captain, the captaincy is
+ * cleared so the user chooses the new captain on purpose.
+ */
+export function swapPlayer(
+  state: MyXiState,
+  outId: string,
+  incoming: XiPlayer,
+): MyXiState {
+  if (!checkCanSwap(state, outId, incoming).ok) {
+    return state;
+  }
+  return {
+    players: state.players.map(player =>
+      player.id === outId ? incoming : player,
+    ),
+    captainId: state.captainId === outId ? null : state.captainId,
+  };
+}
+
 /** Only a player in the XI can be captain. Pass null to clear. */
 export function setCaptain(
   state: MyXiState,

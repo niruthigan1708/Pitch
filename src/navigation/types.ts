@@ -35,7 +35,7 @@ export type FavouritesStackParamList = {
 export type MyXiStackParamList = {
   MyXiList: undefined;
   /** Search all squads and add players with one tap. */
-  MyXiPicker: undefined;
+  MyXiPicker: { swapOutId?: string } | undefined;
   Details: DetailsParams;
   DiaryEntry: DiaryEntryParams;
 };

@@ -1,9 +1,13 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { XI_SIZE, type XiPlayer } from '../../../domain/myXi/myXi';
 import type { MyXiStackScreenProps } from '../../../navigation/types';
+import {
+  ActionSheet,
+  type SheetAction,
+} from '../../../shared/components/ActionSheet';
 import {
   AppIcon,
   type FeatherIconName,
@@ -18,24 +22,27 @@ import {
   selectMyXi,
   selectXiSummary,
   xiCaptainSet,
+  xiPlayerMoved,
   xiPlayerRemoved,
 } from '../myXiSlice';
 
 type Props = MyXiStackScreenProps<'MyXiList'>;
 
-const PHOTO_SIZE = 56;
+const PHOTO_SIZE = 52;
+const NUMBER_SIZE = 28;
 
-/** The user's XI: counts, captain choice and removal. Works offline. */
+/**
+ * The user's XI in batting order. Each row has a ⋮ menu to make captain,
+ * move up or down, swap for another player, view details or remove.
+ */
 export function MyXiScreen({ navigation }: Props) {
   const theme = useTheme();
+  const dispatch = useAppDispatch();
   const xi = useAppSelector(selectMyXi);
   const summary = useAppSelector(selectXiSummary);
+  const [menuFor, setMenuFor] = useState<XiPlayer | null>(null);
 
-  const openDetails = useCallback(
-    (player: XiPlayer) =>
-      navigation.navigate('Details', { id: player.id, kind: 'player' }),
-    [navigation],
-  );
+  const pickPlayers = () => navigation.navigate('MyXiPicker', {});
 
   const renderItem = useCallback(
     ({ item, index }: { item: XiPlayer; index: number }) => (
@@ -43,13 +50,58 @@ export function MyXiScreen({ navigation }: Props) {
         player={item}
         number={index + 1}
         isCaptain={xi.captainId === item.id}
-        onOpen={openDetails}
+        onOpen={() =>
+          navigation.navigate('Details', { id: item.id, kind: 'player' })
+        }
+        onMenu={() => setMenuFor(item)}
       />
     ),
-    [xi.captainId, openDetails],
+    [xi.captainId, navigation],
   );
 
-  const pickPlayers = () => navigation.navigate('MyXiPicker');
+  const menuActions = (player: XiPlayer): SheetAction[] => {
+    const index = xi.players.findIndex(p => p.id === player.id);
+    const isCaptain = xi.captainId === player.id;
+    return [
+      {
+        label: isCaptain ? 'Remove as captain' : 'Make captain',
+        icon: 'award',
+        onPress: () => dispatch(xiCaptainSet(isCaptain ? null : player.id)),
+      },
+      {
+        label: 'Move up',
+        icon: 'arrow-up',
+        disabled: index <= 0,
+        onPress: () =>
+          dispatch(xiPlayerMoved({ playerId: player.id, toIndex: index - 1 })),
+      },
+      {
+        label: 'Move down',
+        icon: 'arrow-down',
+        disabled: index >= xi.players.length - 1,
+        onPress: () =>
+          dispatch(xiPlayerMoved({ playerId: player.id, toIndex: index + 1 })),
+      },
+      {
+        label: 'Swap with another player',
+        icon: 'repeat',
+        onPress: () =>
+          navigation.navigate('MyXiPicker', { swapOutId: player.id }),
+      },
+      {
+        label: 'View details',
+        icon: 'user',
+        onPress: () =>
+          navigation.navigate('Details', { id: player.id, kind: 'player' }),
+      },
+      {
+        label: 'Remove from XI',
+        icon: 'trash-2',
+        destructive: true,
+        onPress: () => dispatch(xiPlayerRemoved(player.id)),
+      },
+    ];
+  };
 
   if (xi.players.length === 0) {
     return (
@@ -97,11 +149,6 @@ export function MyXiScreen({ navigation }: Props) {
                 label="Countries"
                 value={String(summary.countries)}
               />
-              <Stat
-                icon="award"
-                label="Captain"
-                value={summary.hasCaptain ? 'Yes' : 'No'}
-              />
             </View>
             <Notice
               tone={summary.complete ? 'success' : 'info'}
@@ -109,8 +156,18 @@ export function MyXiScreen({ navigation }: Props) {
               actionLabel={summary.count < XI_SIZE ? 'Add players' : undefined}
               onAction={summary.count < XI_SIZE ? pickPlayers : undefined}
             />
+            <AppText variant="caption" color={theme.colors.textSecondary}>
+              Tap ⋮ on a player to choose the captain, change the order or swap
+              them out.
+            </AppText>
           </View>
         }
+      />
+      <ActionSheet
+        visible={menuFor !== null}
+        title={menuFor?.title ?? ''}
+        actions={menuFor ? menuActions(menuFor) : []}
+        onClose={() => setMenuFor(null)}
       />
     </SafeAreaView>
   );
@@ -133,21 +190,20 @@ function Stat({
       style={[
         styles.stat,
         cardSurface(theme),
-        {
-          padding: theme.spacing.md,
-          gap: theme.spacing.xxs,
-        },
+        { padding: theme.spacing.md, gap: theme.spacing.md },
       ]}
     >
       <AppIcon
         name={icon}
-        size={theme.iconSize.sm}
+        size={theme.iconSize.md}
         color={theme.colors.primary}
       />
-      <AppText variant="subtitle">{value}</AppText>
-      <AppText variant="caption" color={theme.colors.textSecondary}>
-        {label}
-      </AppText>
+      <View>
+        <AppText variant="subtitle">{value}</AppText>
+        <AppText variant="caption" color={theme.colors.textSecondary}>
+          {label}
+        </AppText>
+      </View>
     </View>
   );
 }
@@ -156,13 +212,12 @@ interface XiRowProps {
   player: XiPlayer;
   number: number;
   isCaptain: boolean;
-  onOpen: (player: XiPlayer) => void;
+  onOpen: () => void;
+  onMenu: () => void;
 }
 
-function XiRow({ player, number, isCaptain, onOpen }: XiRowProps) {
+function XiRow({ player, number, isCaptain, onOpen, onMenu }: XiRowProps) {
   const theme = useTheme();
-  const dispatch = useAppDispatch();
-  const tags = isCaptain ? 'Captain' : '';
 
   return (
     <View
@@ -172,18 +227,16 @@ function XiRow({ player, number, isCaptain, onOpen }: XiRowProps) {
         isCaptain
           ? [styles.captainRow, { borderColor: theme.colors.highlight }]
           : null,
-        {
-          paddingRight: theme.spacing.xs,
-        },
+        { paddingRight: theme.spacing.xs },
       ]}
     >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${number}. ${player.title}${
-          tags ? `, ${tags}` : ''
+          isCaptain ? ', captain' : ''
         }`}
         accessibilityHint="Opens player details"
-        onPress={() => onOpen(player)}
+        onPress={onOpen}
         style={({ pressed }) => [
           styles.rowBody,
           {
@@ -194,6 +247,26 @@ function XiRow({ player, number, isCaptain, onOpen }: XiRowProps) {
           },
         ]}
       >
+        <View
+          style={[
+            styles.number,
+            {
+              backgroundColor: isCaptain
+                ? theme.colors.highlight
+                : theme.colors.surfaceMuted,
+            },
+          ]}
+        >
+          <AppText
+            variant="caption"
+            color={
+              isCaptain ? theme.colors.onHighlight : theme.colors.textSecondary
+            }
+            style={styles.bold}
+          >
+            {number}
+          </AppText>
+        </View>
         <RemoteImage
           uri={player.imageUrl}
           size={PHOTO_SIZE}
@@ -210,67 +283,34 @@ function XiRow({ player, number, isCaptain, onOpen }: XiRowProps) {
           >
             {player.subtitle}
           </AppText>
-          {tags ? (
-            <AppText variant="caption" color={theme.colors.primary}>
-              {tags}
+          {isCaptain ? (
+            <AppText variant="overline" color={theme.colors.primary}>
+              CAPTAIN
             </AppText>
           ) : null}
         </View>
       </Pressable>
-      <IconButton
-        icon="award"
-        label={
-          isCaptain
-            ? `Remove ${player.title} as captain`
-            : `Make ${player.title} captain`
-        }
-        selected={isCaptain}
-        onPress={() => dispatch(xiCaptainSet(isCaptain ? null : player.id))}
-      />
-      <IconButton
-        icon="x"
-        label={`Remove ${player.title} from My XI`}
-        onPress={() => dispatch(xiPlayerRemoved(player.id))}
-      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Options for ${player.title}`}
+        onPress={onMenu}
+        style={({ pressed }) => [
+          styles.menuButton,
+          {
+            minWidth: theme.minTouchTarget,
+            minHeight: theme.minTouchTarget,
+            borderRadius: theme.radius.pill,
+            opacity: pressed ? 0.6 : 1,
+          },
+        ]}
+      >
+        <AppIcon
+          name="more-vertical"
+          size={theme.iconSize.md}
+          color={theme.colors.textSecondary}
+        />
+      </Pressable>
     </View>
-  );
-}
-
-function IconButton({
-  icon,
-  label,
-  selected = false,
-  onPress,
-}: {
-  icon: FeatherIconName;
-  label: string;
-  selected?: boolean;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.iconButton,
-        {
-          minWidth: theme.minTouchTarget,
-          minHeight: theme.minTouchTarget,
-          borderRadius: theme.radius.pill,
-          backgroundColor: selected ? theme.colors.highlight : 'transparent',
-          opacity: pressed ? 0.6 : 1,
-        },
-      ]}
-    >
-      <AppIcon
-        name={icon}
-        size={theme.iconSize.md}
-        color={selected ? theme.colors.onHighlight : theme.colors.textMuted}
-      />
-    </Pressable>
   );
 }
 
@@ -278,10 +318,18 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { width: '100%', maxWidth: 720, alignSelf: 'center' },
   stats: { flexDirection: 'row' },
-  stat: { flex: 1, alignItems: 'center' },
+  stat: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   row: { flexDirection: 'row', alignItems: 'center' },
   captainRow: { borderWidth: 2 },
   rowBody: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  number: {
+    width: NUMBER_SIZE,
+    height: NUMBER_SIZE,
+    borderRadius: NUMBER_SIZE / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bold: { fontWeight: '800' },
   flex: { flex: 1 },
-  iconButton: { alignItems: 'center', justifyContent: 'center' },
+  menuButton: { alignItems: 'center', justifyContent: 'center' },
 });

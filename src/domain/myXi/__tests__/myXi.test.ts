@@ -3,13 +3,16 @@ import {
   addBlockedMessage,
   addPlayer,
   checkCanAdd,
+  checkCanSwap,
   countryCount,
   initialMyXiState,
+  movePlayer,
   nationalityOf,
   rehydrateMyXi,
   removePlayer,
   setCaptain,
   summarizeXi,
+  swapPlayer,
   toXiPlayer,
   XI_SIZE,
   type MyXiState,
@@ -104,6 +107,61 @@ describe('picking the XI', () => {
   it('explains every blocked reason', () => {
     expect(addBlockedMessage('full')).toMatch(/11 players/);
     expect(addBlockedMessage('already-in')).toMatch(/already/);
+  });
+});
+
+describe('reordering', () => {
+  const ids = (state: MyXiState) => state.players.map(p => p.id);
+  const xi = xiOf([player('a'), player('b'), player('c')]);
+
+  it('moves a player up, down or to any position', () => {
+    expect(ids(movePlayer(xi, 'c', 1))).toEqual(['a', 'c', 'b']);
+    expect(ids(movePlayer(xi, 'a', 1))).toEqual(['b', 'a', 'c']);
+    expect(ids(movePlayer(xi, 'c', 0))).toEqual(['c', 'a', 'b']);
+  });
+
+  it('does nothing past the ends or for unknown players', () => {
+    expect(movePlayer(xi, 'a', -1)).toBe(xi);
+    expect(movePlayer(xi, 'c', 5)).toBe(xi);
+    expect(movePlayer(xi, 'zzz', 0)).toBe(xi);
+  });
+
+  it('keeps the captain when reordering', () => {
+    const captained = setCaptain(xi, 'b');
+    expect(movePlayer(captained, 'b', 0).captainId).toBe('b');
+  });
+});
+
+describe('swapping', () => {
+  const xi = setCaptain(xiOf([player('a'), player('b'), player('c')]), 'c');
+
+  it('puts the new player in the same position', () => {
+    const swapped = swapPlayer(xi, 'b', player('new', 'Sri Lanka'));
+    expect(swapped.players.map(p => p.id)).toEqual(['a', 'new', 'c']);
+    expect(swapped.captainId).toBe('c');
+  });
+
+  it('clears the captaincy when the captain is swapped out', () => {
+    expect(swapPlayer(xi, 'c', player('new')).captainId).toBeNull();
+  });
+
+  it('refuses players already in the XI and unknown slots', () => {
+    expect(checkCanSwap(xi, 'a', player('b'))).toEqual({
+      ok: false,
+      reason: 'already-in',
+    });
+    expect(checkCanSwap(xi, 'zzz', player('new'))).toEqual({
+      ok: false,
+      reason: 'not-in-xi',
+    });
+    expect(swapPlayer(xi, 'a', player('b'))).toBe(xi);
+  });
+
+  it('works on a full XI, because the count does not change', () => {
+    const full = xiOf(players(XI_SIZE));
+    const swapped = swapPlayer(full, 'India-0', player('new'));
+    expect(swapped.players).toHaveLength(XI_SIZE);
+    expect(swapped.players[0].id).toBe('new');
   });
 });
 

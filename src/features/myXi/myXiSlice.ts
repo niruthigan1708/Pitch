@@ -7,9 +7,11 @@ import {
   addPlayer,
   initialMyXiState,
   isInXi,
+  movePlayer,
   removePlayer,
   setCaptain,
   summarizeXi,
+  swapPlayer,
   type MyXiState,
   type XiPlayer,
 } from '../../domain/myXi/myXi';
@@ -27,14 +29,28 @@ const myXiSlice = createSlice({
       addPlayer(state, action.payload),
     xiPlayerRemoved: (state, action: PayloadAction<string>) =>
       removePlayer(state, action.payload),
+    xiPlayerMoved: (
+      state,
+      action: PayloadAction<{ playerId: string; toIndex: number }>,
+    ) => movePlayer(state, action.payload.playerId, action.payload.toIndex),
+    /** Ignored when the incoming player is already in the XI. */
+    xiPlayerSwapped: (
+      state,
+      action: PayloadAction<{ outId: string; player: XiPlayer }>,
+    ) => swapPlayer(state, action.payload.outId, action.payload.player),
     /** null clears the captain. */
     xiCaptainSet: (state, action: PayloadAction<string | null>) =>
       setCaptain(state, action.payload),
   },
 });
 
-export const { xiPlayerAdded, xiPlayerRemoved, xiCaptainSet } =
-  myXiSlice.actions;
+export const {
+  xiPlayerAdded,
+  xiPlayerRemoved,
+  xiPlayerMoved,
+  xiPlayerSwapped,
+  xiCaptainSet,
+} = myXiSlice.actions;
 export const myXiReducer = myXiSlice.reducer;
 
 interface WithMyXi {

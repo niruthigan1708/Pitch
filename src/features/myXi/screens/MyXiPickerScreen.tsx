@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../app/hooks';
@@ -9,29 +9,54 @@ import { AppText } from '../../../shared/components/AppText';
 import { SearchField } from '../../../shared/components/SearchField';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { PlayersList } from '../../discover/components/SegmentLists';
+import { XiSwapButton } from '../components/XiSwapButton';
 import { XiToggleButton } from '../components/XiToggleButton';
-import { selectXiSummary } from '../myXiSlice';
+import { selectMyXi, selectXiSummary } from '../myXiSlice';
 
 type Props = MyXiStackScreenProps<'MyXiPicker'>;
 
 /**
- * Quick way to build the XI: search every IPL squad by name, country or role
- * and add players with one tap, without opening each player's Details.
+ * Two modes:
+ * - Add: search every IPL squad and add or remove players with one tap.
+ * - Swap (swapOutId set): pick the player who takes that XI position.
  */
-export function MyXiPickerScreen({ navigation }: Props) {
+export function MyXiPickerScreen({ navigation, route }: Props) {
   const theme = useTheme();
   const summary = useAppSelector(selectXiSummary);
+  const xi = useAppSelector(selectMyXi);
+  const swapOutId = route.params?.swapOutId;
+  const swapOut = swapOutId
+    ? xi.players.find(player => player.id === swapOutId)
+    : undefined;
   const [query, setQuery] = useState('');
   const clearQuery = useCallback(() => setQuery(''), []);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      title: swapOut ? `Swap ${swapOut.title}` : 'Add players',
+    });
+  }, [navigation, swapOut]);
 
   const openDetails = useCallback(
     (item: ItemSummary) =>
       navigation.navigate('Details', { id: item.id, kind: 'player' }),
     [navigation],
   );
+
+  const swapOutName = swapOut?.title;
   const renderTrailing = useCallback(
-    (item: CatalogItem) => <XiToggleButton item={item} />,
-    [],
+    (item: CatalogItem) =>
+      swapOutId && swapOutName ? (
+        <XiSwapButton
+          item={item}
+          outId={swapOutId}
+          outName={swapOutName}
+          onSwapped={navigation.goBack}
+        />
+      ) : (
+        <XiToggleButton item={item} />
+      ),
+    [swapOutId, swapOutName, navigation],
   );
 
   return (
@@ -60,8 +85,11 @@ export function MyXiPickerScreen({ navigation }: Props) {
           color={theme.colors.textSecondary}
           accessibilityLiveRegion="polite"
         >
-          {summary.count}/{XI_SIZE} picked · tap the add button to pick a
-          player, tap the tick to remove
+          {swapOut
+            ? `Choose who takes ${swapOut.title}'s place (position ${
+                xi.players.indexOf(swapOut) + 1
+              }).`
+            : `${summary.count}/${XI_SIZE} picked · tap the add button to pick a player, tap the tick to remove`}
         </AppText>
       </View>
       <PlayersList
