@@ -41,3 +41,26 @@ jest.mock('react-native-mmkv', () => ({
     };
   },
 }));
+
+// Native photo picker: tests drive it through jest.mocked(...) when needed.
+jest.mock('react-native-image-picker', () => ({
+  launchCamera: jest.fn(async () => ({ didCancel: true })),
+  launchImageLibrary: jest.fn(async () => ({ didCancel: true })),
+}));
+
+// In-memory file system for diary photos.
+jest.mock('@dr.pogodin/react-native-fs', () => {
+  const files = new Set();
+  return {
+    DocumentDirectoryPath: '/app/documents',
+    mkdir: jest.fn(async () => undefined),
+    copyFile: jest.fn(async (_from, to) => {
+      files.add(to);
+    }),
+    exists: jest.fn(async path => files.has(path)),
+    unlink: jest.fn(async path => {
+      files.delete(path);
+    }),
+    __files: files,
+  };
+});

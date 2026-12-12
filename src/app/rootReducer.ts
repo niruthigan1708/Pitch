@@ -1,6 +1,7 @@
 import { combineReducers } from '@reduxjs/toolkit';
 import { authApi } from '../features/auth/api/authApi';
 import { authReducer } from '../features/auth/authSlice';
+import { diaryReducer } from '../features/diary/diarySlice';
 import { sportsDbApi } from '../features/discover/api/sportsDbApi';
 import { favouritesReducer } from '../features/favourites/favouritesSlice';
 
@@ -8,6 +9,7 @@ import { favouritesReducer } from '../features/favourites/favouritesSlice';
 export const rootReducer = combineReducers({
   auth: authReducer,
   favourites: favouritesReducer,
+  diary: diaryReducer,
   [authApi.reducerPath]: authApi.reducer,
   [sportsDbApi.reducerPath]: sportsDbApi.reducer,
 });
