@@ -8,6 +8,7 @@ import { PrimaryButton } from '../../../shared/components/PrimaryButton';
 import { Screen } from '../../../shared/components/Screen';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { selectCurrentUser, signOut } from '../../auth/authSlice';
+import { ThemeToggle } from '../../preferences/components/ThemeToggle';
 
 const AVATAR_SIZE = 96;
 
@@ -89,6 +90,21 @@ export function ProfileScreen() {
               Signed in securely. Your session is stored in the device keychain.
             </AppText>
           </View>
+        </View>
+
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.border,
+              borderRadius: theme.radius.lg,
+              paddingHorizontal: theme.spacing.lg,
+              paddingVertical: theme.spacing.xs,
+            },
+          ]}
+        >
+          <ThemeToggle />
         </View>
 
         <PrimaryButton
