@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -14,6 +14,7 @@ import {
   type DataOrigin,
   type FallbackReason,
 } from '../../../domain/catalog/fallback';
+import { filterByQuery } from '../../../domain/catalog/search';
 import { AppText } from '../../../shared/components/AppText';
 import { Notice } from '../../../shared/components/Notice';
 import { PrimaryButton } from '../../../shared/components/PrimaryButton';
@@ -24,6 +25,13 @@ import { ItemCard } from './ItemCard';
 
 /** Two columns from this width (tablets, landscape). */
 const TWO_COLUMN_MIN_WIDTH = 700;
+
+const SEARCH_HINTS: Record<ItemKind, string> = {
+  player:
+    'Try part of a name, a country such as Sri Lanka, or a role such as bowler.',
+  team: 'Try part of a team name or its short name, such as CSK.',
+  ground: 'Try part of a ground name or a city, such as Chennai.',
+};
 
 export interface CatalogListProps {
   kind: ItemKind;
@@ -41,6 +49,11 @@ export interface CatalogListProps {
   hasMore?: boolean;
   isFetchingMore?: boolean;
   onLoadMore?: () => void;
+  /** Search text; while searching, the remaining pages load automatically. */
+  query?: string;
+  onClearQuery?: () => void;
+  /** Replaces the heart on each card (the My XI picker uses an add button). */
+  renderTrailing?: (item: CatalogItem) => React.ReactNode;
 }
 
 export function CatalogList({
@@ -57,19 +70,36 @@ export function CatalogList({
   hasMore = false,
   isFetchingMore = false,
   onLoadMore,
+  query = '',
+  onClearQuery,
+  renderTrailing,
 }: CatalogListProps) {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const columns = width >= TWO_COLUMN_MIN_WIDTH ? 2 : 1;
   const meta = KIND_META[kind];
 
+  const searching = query.trim().length > 0;
+  const visible = useMemo(() => filterByQuery(items, query), [items, query]);
+
+  // A search should cover every squad, not only the pages loaded so far.
+  useEffect(() => {
+    if (searching && hasMore && !isFetchingMore && !failed) {
+      onLoadMore?.();
+    }
+  }, [searching, hasMore, isFetchingMore, failed, onLoadMore]);
+
   const renderItem = useCallback(
     ({ item }: { item: CatalogItem }) => (
       <View style={[styles.cell, { padding: theme.spacing.xs }]}>
-        <ItemCard item={item} onPress={onPressItem} />
+        <ItemCard
+          item={item}
+          onPress={onPressItem}
+          trailing={renderTrailing?.(item)}
+        />
       </View>
     ),
-    [onPressItem, theme.spacing.xs],
+    [onPressItem, renderTrailing, theme.spacing.xs],
   );
 
   if (isLoading && items.length === 0) {
@@ -102,6 +132,19 @@ export function CatalogList({
     );
   }
 
+  if (searching && visible.length === 0 && !(hasMore || isFetchingMore)) {
+    return (
+      <StatusView
+        icon="search"
+        title={`No ${meta.plural.toLowerCase()} match "${query.trim()}"`}
+        message={SEARCH_HINTS[kind]}
+        actionLabel="Clear search"
+        actionIcon="x"
+        onAction={onClearQuery}
+      />
+    );
+  }
+
   const header = isFallbackOrigin(origin) ? (
     <View style={{ padding: theme.spacing.xs }}>
       <Notice
@@ -123,10 +166,12 @@ export function CatalogList({
     >
       <ActivityIndicator color={theme.colors.primary} />
       <AppText color={theme.colors.textSecondary}>
-        Loading more {meta.plural.toLowerCase()}…
+        {searching
+          ? 'Searching more squads…'
+          : `Loading more ${meta.plural.toLowerCase()}…`}
       </AppText>
     </View>
-  ) : hasMore && onLoadMore ? (
+  ) : hasMore && onLoadMore && !searching ? (
     <View style={{ padding: theme.spacing.lg }}>
       <PrimaryButton
         label={`Load more ${meta.plural.toLowerCase()}`}
@@ -140,7 +185,7 @@ export function CatalogList({
   return (
     <FlatList
       key={`${kind}-${columns}`}
-      data={items}
+      data={visible}
       keyExtractor={item => `${item.kind}:${item.id}`}
       renderItem={renderItem}
       numColumns={columns}

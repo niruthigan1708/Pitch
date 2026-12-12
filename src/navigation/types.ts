@@ -34,6 +34,8 @@ export type FavouritesStackParamList = {
 /** My XI has its own Details, so Back returns to the XI. */
 export type MyXiStackParamList = {
   MyXiList: undefined;
+  /** Search all squads and add players with one tap. */
+  MyXiPicker: undefined;
   Details: DetailsParams;
   DiaryEntry: DiaryEntryParams;
 };

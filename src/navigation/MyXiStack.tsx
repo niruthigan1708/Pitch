@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { KIND_META } from '../features/discover/kindMeta';
 import { DiaryEntryScreen } from '../features/diary/screens/DiaryEntryScreen';
 import { DetailsScreen } from '../features/discover/screens/DetailsScreen';
+import { MyXiPickerScreen } from '../features/myXi/screens/MyXiPickerScreen';
 import { MyXiScreen } from '../features/myXi/screens/MyXiScreen';
 import {
   stackScreenOptions,
@@ -22,6 +23,11 @@ export function MyXiStack() {
         name="MyXiList"
         component={MyXiScreen}
         options={{ title: 'My XI' }}
+      />
+      <Stack.Screen
+        name="MyXiPicker"
+        component={MyXiPickerScreen}
+        options={{ title: 'Add players' }}
       />
       <Stack.Screen
         name="Details"

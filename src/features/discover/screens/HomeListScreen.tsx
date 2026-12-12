@@ -6,6 +6,7 @@ import type { ItemKind, ItemSummary } from '../../../domain/item';
 import type { HomeStackScreenProps } from '../../../navigation/types';
 import { AppText } from '../../../shared/components/AppText';
 import { HeroHeader } from '../../../shared/components/HeroHeader';
+import { SearchField } from '../../../shared/components/SearchField';
 import { PitchLogo } from '../../../shared/components/PitchLogo';
 import {
   SegmentedControl,
@@ -24,6 +25,12 @@ type Props = HomeStackScreenProps<'HomeList'>;
 
 const HERO_LOGO_SIZE = 56;
 
+const SEARCH_PLACEHOLDERS: Record<ItemKind, string> = {
+  player: 'Search players, countries or roles',
+  team: 'Search teams',
+  ground: 'Search grounds or cities',
+};
+
 const SEGMENTS: readonly SegmentOption<ItemKind>[] = (
   ['player', 'team', 'ground'] as const
 ).map(kind => ({
@@ -37,6 +44,9 @@ export function HomeListScreen({ navigation }: Props) {
   const user = useAppSelector(selectCurrentUser);
   const firstName = user?.firstName || user?.username || 'there';
   const [segment, setSegment] = useState<ItemKind>('player');
+  const [query, setQuery] = useState('');
+  const clearQuery = useCallback(() => setQuery(''), []);
+  const search = { query, onClearQuery: clearQuery };
 
   // Pass only the ID and kind: Details loads its own data.
   const openDetails = useCallback(
@@ -77,6 +87,7 @@ export function HomeListScreen({ navigation }: Props) {
             paddingHorizontal: theme.spacing.lg,
             marginTop: -theme.spacing.xl - theme.spacing.md,
             paddingBottom: theme.spacing.sm,
+            gap: theme.spacing.md,
           },
         ]}
       >
@@ -84,16 +95,27 @@ export function HomeListScreen({ navigation }: Props) {
           accessibilityLabel="Choose what to browse"
           options={SEGMENTS}
           value={segment}
-          onChange={setSegment}
+          onChange={kind => {
+            setSegment(kind);
+            setQuery(''); // a player search means nothing in Teams
+          }}
+        />
+        <SearchField
+          value={query}
+          onChangeText={setQuery}
+          placeholder={SEARCH_PLACEHOLDERS[segment]}
+          accessibilityLabel={`Search ${KIND_META[
+            segment
+          ].plural.toLowerCase()}`}
         />
       </View>
       {/* Only the visible segment is mounted, so only it calls the API. */}
       {segment === 'player' ? (
-        <PlayersList onPressItem={openDetails} />
+        <PlayersList onPressItem={openDetails} {...search} />
       ) : segment === 'team' ? (
-        <TeamsList onPressItem={openDetails} />
+        <TeamsList onPressItem={openDetails} {...search} />
       ) : (
-        <GroundsList onPressItem={openDetails} />
+        <GroundsList onPressItem={openDetails} {...search} />
       )}
     </SafeAreaView>
   );

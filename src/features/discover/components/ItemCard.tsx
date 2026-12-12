@@ -13,6 +13,8 @@ const IMAGE_SIZE = 72;
 interface ItemCardProps {
   item: ItemSummary;
   onPress: (item: ItemSummary) => void;
+  /** Button beside the card body; defaults to the favourite heart. */
+  trailing?: React.ReactNode;
 }
 
 /**
@@ -20,7 +22,7 @@ interface ItemCardProps {
  * heart is a separate button beside it (not nested), so screen readers
  * announce two clear actions.
  */
-function ItemCardComponent({ item, onPress }: ItemCardProps) {
+function ItemCardComponent({ item, onPress, trailing }: ItemCardProps) {
   const theme = useTheme();
   const meta = KIND_META[item.kind];
 
@@ -79,7 +81,7 @@ function ItemCardComponent({ item, onPress }: ItemCardProps) {
           ) : null}
         </View>
       </Pressable>
-      <FavouriteButton item={item} />
+      {trailing ?? <FavouriteButton item={item} />}
     </View>
   );
 }

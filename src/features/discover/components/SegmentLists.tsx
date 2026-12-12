@@ -8,14 +8,14 @@ import {
   useGetTeamsQuery,
   type CatalogPage,
 } from '../api/sportsDbApi';
-import { CatalogList } from './CatalogList';
+import { CatalogList, type CatalogListProps } from './CatalogList';
 
-interface SegmentListProps {
+type SegmentListProps = {
   onPressItem: (item: ItemSummary) => void;
-}
+} & Pick<CatalogListProps, 'query' | 'onClearQuery' | 'renderTrailing'>;
 
 /** Teams: one API call for all 10 IPL teams. */
-export function TeamsList({ onPressItem }: SegmentListProps) {
+export function TeamsList({ onPressItem, ...search }: SegmentListProps) {
   const query = useGetTeamsQuery();
   return (
     <CatalogList
@@ -29,6 +29,7 @@ export function TeamsList({ onPressItem }: SegmentListProps) {
       fallbackReason={query.data?.reason}
       onRetry={() => query.refetch()}
       onPressItem={onPressItem}
+      {...search}
     />
   );
 }
@@ -51,7 +52,7 @@ function usePagedItems(pages: CatalogPage[] | undefined) {
 }
 
 /** Players: squads are loaded a couple of teams at a time, on demand. */
-export function PlayersList({ onPressItem }: SegmentListProps) {
+export function PlayersList({ onPressItem, ...search }: SegmentListProps) {
   const query = useGetPlayersPageInfiniteQuery();
   const { items, origin, reason } = usePagedItems(query.data?.pages);
   return (
@@ -66,6 +67,7 @@ export function PlayersList({ onPressItem }: SegmentListProps) {
       fallbackReason={reason}
       onRetry={() => query.refetch()}
       onPressItem={onPressItem}
+      {...search}
       hasMore={query.hasNextPage}
       isFetchingMore={query.isFetchingNextPage}
       onLoadMore={() => query.fetchNextPage()}
@@ -74,7 +76,7 @@ export function PlayersList({ onPressItem }: SegmentListProps) {
 }
 
 /** Grounds: each team's home venue is looked up a few at a time. */
-export function GroundsList({ onPressItem }: SegmentListProps) {
+export function GroundsList({ onPressItem, ...search }: SegmentListProps) {
   const query = useGetGroundsPageInfiniteQuery();
   const { items, origin, reason } = usePagedItems(query.data?.pages);
   return (
@@ -89,6 +91,7 @@ export function GroundsList({ onPressItem }: SegmentListProps) {
       fallbackReason={reason}
       onRetry={() => query.refetch()}
       onPressItem={onPressItem}
+      {...search}
       hasMore={query.hasNextPage}
       isFetchingMore={query.isFetchingNextPage}
       onLoadMore={() => query.fetchNextPage()}
