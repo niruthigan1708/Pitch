@@ -31,9 +31,17 @@ export type FavouritesStackParamList = {
   DiaryEntry: DiaryEntryParams;
 };
 
+/** My XI has its own Details, so Back returns to the XI. */
+export type MyXiStackParamList = {
+  MyXiList: undefined;
+  Details: DetailsParams;
+  DiaryEntry: DiaryEntryParams;
+};
+
 export type MainTabParamList = {
   Home: NavigatorScreenParams<HomeStackParamList>;
   Favourites: NavigatorScreenParams<FavouritesStackParamList>;
+  MyXi: NavigatorScreenParams<MyXiStackParamList>;
   Profile: undefined;
 };
 
@@ -71,3 +79,9 @@ export type FavouritesStackScreenProps<
   NativeStackScreenProps<FavouritesStackParamList, T>,
   MainTabScreenProps<keyof MainTabParamList>
 >;
+
+export type MyXiStackScreenProps<T extends keyof MyXiStackParamList> =
+  CompositeScreenProps<
+    NativeStackScreenProps<MyXiStackParamList, T>,
+    MainTabScreenProps<keyof MainTabParamList>
+  >;

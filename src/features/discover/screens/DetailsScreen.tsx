@@ -20,6 +20,7 @@ import { useTheme } from '../../../theme/ThemeProvider';
 import { DiarySection } from '../../diary/components/DiarySection';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { refreshFavourite } from '../../favourites/favouritesSlice';
+import { MyXiButton } from '../../myXi/components/MyXiButton';
 import { reasonFromError, useGetItemDetailsQuery } from '../api/sportsDbApi';
 import { KIND_META } from '../kindMeta';
 
@@ -113,6 +114,8 @@ export function DetailsScreen({ route }: DetailsScreenProps) {
         {data.item.facts.length > 0 ? (
           <FactsCard facts={data.item.facts} />
         ) : null}
+
+        {data.item.kind === 'player' ? <MyXiButton item={data.item} /> : null}
 
         <DiarySection item={data.item} />
 

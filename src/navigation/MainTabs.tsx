@@ -5,6 +5,7 @@ import { AppIcon, type FeatherIconName } from '../shared/components/AppIcon';
 import { useTheme } from '../theme/ThemeProvider';
 import { FavouritesStack } from './FavouritesStack';
 import { HomeStack } from './HomeStack';
+import { MyXiStack } from './MyXiStack';
 import type { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -12,6 +13,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 const TAB_ICONS: Record<keyof MainTabParamList, FeatherIconName> = {
   Home: 'home',
   Favourites: 'heart',
+  MyXi: 'users',
   Profile: 'user',
 };
 
@@ -45,6 +47,11 @@ export function MainTabs() {
         name="Favourites"
         component={FavouritesStack}
         options={{ headerShown: false }}
+      />
+      <Tab.Screen
+        name="MyXi"
+        component={MyXiStack}
+        options={{ headerShown: false, title: 'My XI' }}
       />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
