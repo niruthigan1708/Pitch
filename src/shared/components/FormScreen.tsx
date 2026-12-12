@@ -11,12 +11,15 @@ import { useTheme } from '../../theme/ThemeProvider';
 interface FormScreenProps {
   children: React.ReactNode;
   edges?: readonly Edge[];
+  /** "center" suits short forms (login); "top" suits screens under a header. */
+  align?: 'center' | 'top';
 }
 
 /** Scrollable, keyboard-aware screen for forms; content is width-capped on tablets. */
 export function FormScreen({
   children,
   edges = ['top', 'bottom', 'left', 'right'],
+  align = 'center',
 }: FormScreenProps) {
   const theme = useTheme();
   return (
@@ -32,6 +35,7 @@ export function FormScreen({
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             styles.content,
+            align === 'top' ? styles.top : null,
             { padding: theme.spacing.xl, gap: theme.spacing.lg },
           ]}
         >
@@ -51,4 +55,5 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     alignSelf: 'center',
   },
+  top: { justifyContent: 'flex-start' },
 });

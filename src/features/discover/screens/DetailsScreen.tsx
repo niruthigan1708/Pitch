@@ -17,6 +17,7 @@ import {
 } from '../../../shared/components/RemoteImage';
 import { StatusView } from '../../../shared/components/StatusView';
 import { useTheme } from '../../../theme/ThemeProvider';
+import { DiarySection } from '../../diary/components/DiarySection';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { refreshFavourite } from '../../favourites/favouritesSlice';
 import { reasonFromError, useGetItemDetailsQuery } from '../api/sportsDbApi';
@@ -112,6 +113,8 @@ export function DetailsScreen({ route }: DetailsScreenProps) {
         {data.item.facts.length > 0 ? (
           <FactsCard facts={data.item.facts} />
         ) : null}
+
+        <DiarySection item={data.item} />
 
         <View style={{ gap: theme.spacing.sm }}>
           <AppText variant="subtitle" accessibilityRole="header">

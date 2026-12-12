@@ -15,15 +15,20 @@ export type AuthStackParamList = {
 /** Details only ever receives the ID and kind; it loads its own data. */
 export type DetailsParams = { id: string; kind: ItemKind };
 
+/** Add (no entryId) or edit a diary entry about one favourite. */
+export type DiaryEntryParams = { id: string; kind: ItemKind; entryId?: string };
+
 export type HomeStackParamList = {
   HomeList: undefined;
   Details: DetailsParams;
+  DiaryEntry: DiaryEntryParams;
 };
 
 /** Favourites has its own Details, so Back returns to the Favourites list. */
 export type FavouritesStackParamList = {
   FavouritesList: undefined;
   Details: DetailsParams;
+  DiaryEntry: DiaryEntryParams;
 };
 
 export type MainTabParamList = {

@@ -12,6 +12,8 @@ interface NoticeProps {
   actionLabel?: string;
   onAction?: () => void;
   actionDisabled?: boolean;
+  /** Overrides the tone's default icon. */
+  icon?: FeatherIconName;
 }
 
 const ICONS: Record<NoticeTone, FeatherIconName> = {
@@ -28,6 +30,7 @@ export function Notice({
   actionLabel,
   onAction,
   actionDisabled = false,
+  icon,
 }: NoticeProps) {
   const theme = useTheme();
   const palette = {
@@ -52,7 +55,11 @@ export function Notice({
         actionLabel ? null : { padding: theme.spacing.md },
       ]}
     >
-      <AppIcon name={ICONS[tone]} size={theme.iconSize.md} color={palette.fg} />
+      <AppIcon
+        name={icon ?? ICONS[tone]}
+        size={theme.iconSize.md}
+        color={palette.fg}
+      />
       <AppText
         variant="body"
         color={palette.fg}
