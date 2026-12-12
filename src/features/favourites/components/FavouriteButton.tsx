@@ -1,10 +1,12 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
-import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { Alert, Pressable, StyleSheet } from 'react-native';
+import { useAppDispatch, useAppSelector, useAppStore } from '../../../app/hooks';
+import { planFavouriteRemoval } from '../../../domain/diary/diary';
 import type { ItemSummary } from '../../../domain/item';
 import { AppIcon } from '../../../shared/components/AppIcon';
 import { useTheme } from '../../../theme/ThemeProvider';
-import { selectIsFavourite, toggleFavourite } from '../favouritesSlice';
+import { removeFavouriteWithDiary } from '../../diary/diaryThunks';
+import { addFavourite, selectIsFavourite } from '../favouritesSlice';
 
 interface FavouriteButtonProps {
   item: ItemSummary;
@@ -18,9 +20,42 @@ interface FavouriteButtonProps {
 export function FavouriteButton({ item }: FavouriteButtonProps) {
   const theme = useTheme();
   const dispatch = useAppDispatch();
+  const store = useAppStore();
   const isFavourite = useAppSelector(state =>
     selectIsFavourite(state, item.kind, item.id),
   );
+
+  const onPress = () => {
+    if (!isFavourite) {
+      dispatch(addFavourite(item));
+      return;
+    }
+    const remove = () =>
+      dispatch(removeFavouriteWithDiary({ kind: item.kind, id: item.id }));
+    // Read the diary only on press, so every card does not re-render on diary changes.
+    const plan = planFavouriteRemoval(
+      store.getState().diary,
+      item.kind,
+      item.id,
+    );
+    if (!plan.needsConfirmation) {
+      remove();
+      return;
+    }
+    const count = plan.entryIds.length;
+    Alert.alert(
+      'Remove from favourites?',
+      `${item.title} has ${count} diary ${
+        count === 1 ? 'entry' : 'entries'
+      }. Removing it from favourites also deletes ${
+        count === 1 ? 'that entry' : 'those entries'
+      } and their photos.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Remove', style: 'destructive', onPress: remove },
+      ],
+    );
+  };
 
   return (
     <Pressable
@@ -31,7 +66,7 @@ export function FavouriteButton({ item }: FavouriteButtonProps) {
           : `Add ${item.title} to favourites`
       }
       accessibilityState={{ selected: isFavourite }}
-      onPress={() => dispatch(toggleFavourite(item))}
+      onPress={onPress}
       testID={`favourite-${item.kind}-${item.id}`}
       style={({ pressed }) => [
         styles.button,
