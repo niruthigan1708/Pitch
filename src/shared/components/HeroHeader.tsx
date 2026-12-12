@@ -11,7 +11,7 @@ interface HeroHeaderProps {
   overlap?: number;
 }
 
-/** Brand-green band with rounded bottom corners (Home and Login). */
+/** Dark hero band with subtle pitch-ring accents (Home and Login). */
 export function HeroHeader({
   children,
   underStatusBar = false,
@@ -33,12 +33,38 @@ export function HeroHeader({
         },
       ]}
     >
+      {/* Subtle decorative stadium boundary rings (purely visual). */}
+      <View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        style={styles.decorLayer}
+      >
+        <View style={[styles.ring, styles.ringOuter]} />
+        <View style={[styles.ring, styles.ringInner]} />
+      </View>
       <View style={styles.inner}>{children}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  band: { width: '100%' },
+  band: { width: '100%', overflow: 'hidden' },
+  decorLayer: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    overflow: 'hidden',
+  },
+  ring: {
+    position: 'absolute',
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: 'rgba(255, 255, 255, 0.02)',
+  },
+  ringOuter: { width: 260, height: 260, right: -70, top: -90 },
+  ringInner: { width: 170, height: 170, right: -25, top: -45 },
   inner: { width: '100%', maxWidth: 960, alignSelf: 'center' },
 });

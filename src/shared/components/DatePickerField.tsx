@@ -42,7 +42,11 @@ export function DatePickerField({
 
   return (
     <View style={{ gap: theme.spacing.xs }}>
-      <AppText variant="caption" style={styles.label}>
+      <AppText
+        variant="caption"
+        color={theme.colors.textSecondary}
+        style={styles.label}
+      >
         {label}
       </AppText>
       <Pressable
@@ -57,7 +61,7 @@ export function DatePickerField({
             minHeight: theme.minTouchTarget,
             borderRadius: theme.radius.md,
             borderColor: theme.colors.border,
-            backgroundColor: theme.colors.surface,
+            backgroundColor: theme.colors.surfaceMuted,
             paddingHorizontal: theme.spacing.md,
             gap: theme.spacing.sm,
             opacity: pressed || disabled ? 0.7 : 1,
@@ -70,9 +74,26 @@ export function DatePickerField({
           color={theme.colors.primary}
         />
         <AppText style={styles.flex}>{formatDay(value)}</AppText>
-        <AppText variant="caption" color={theme.colors.primary}>
-          Change
-        </AppText>
+        <View
+          style={[
+            styles.changePill,
+            {
+              backgroundColor: theme.colors.surface,
+              borderRadius: theme.radius.sm,
+              borderColor: theme.colors.border,
+              paddingHorizontal: theme.spacing.sm,
+              paddingVertical: theme.spacing.xs,
+            },
+          ]}
+        >
+          <AppText
+            variant="caption"
+            color={theme.colors.primary}
+            style={styles.bold}
+          >
+            Change
+          </AppText>
+        </View>
       </Pressable>
       {open ? (
         <CalendarModal
@@ -274,6 +295,7 @@ const styles = StyleSheet.create({
   weekday: { flex: 1, textAlign: 'center' },
   cell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   bold: { fontWeight: '700' },
+  changePill: { borderWidth: 1 },
   nav: { alignItems: 'center', justifyContent: 'center' },
   footer: { flexDirection: 'row', justifyContent: 'flex-end' },
 });

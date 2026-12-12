@@ -26,10 +26,11 @@ export function PitchLogo({ size }: PitchLogoProps) {
       accessibilityLabel="PITCH logo"
       style={[
         styles.center,
+        styles.markBorder,
         {
           width: size,
           height: size,
-          borderRadius: size * 0.24,
+          borderRadius: size * 0.26,
           backgroundColor: theme.colors.heroRaised,
         },
       ]}
@@ -105,6 +106,7 @@ export function PitchWordmark({ size, color }: PitchWordmarkProps) {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
+  markBorder: { borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.16)' },
   crease: { position: 'absolute', left: '-18%', right: '-18%' },
   ball: { position: 'absolute' },
   row: { flexDirection: 'row', alignItems: 'center' },

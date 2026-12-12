@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { cardSurface } from '../../theme/surfaces';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -20,14 +20,20 @@ export function SearchField({
   accessibilityLabel,
 }: SearchFieldProps) {
   const theme = useTheme();
+  const [focused, setFocused] = useState(false);
+
   return (
     <View
       style={[
         styles.box,
         cardSurface(theme),
+        focused ? styles.boxFocused : null,
+        value.length > 0 ? styles.boxWithClear : null,
         {
-          borderRadius: theme.radius.md,
-          paddingLeft: theme.spacing.md,
+          borderRadius: theme.radius.pill,
+          borderColor: focused ? theme.colors.primary : theme.colors.border,
+          paddingLeft: theme.spacing.lg,
+          paddingRight: value.length > 0 ? undefined : theme.spacing.lg,
           gap: theme.spacing.sm,
           minHeight: theme.minTouchTarget,
         },
@@ -36,7 +42,7 @@ export function SearchField({
       <AppIcon
         name="search"
         size={theme.iconSize.sm}
-        color={theme.colors.textMuted}
+        color={focused ? theme.colors.primary : theme.colors.textMuted}
       />
       <TextInput
         value={value}
@@ -48,6 +54,8 @@ export function SearchField({
         autoCorrect={false}
         returnKeyType="search"
         clearButtonMode="never"
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         style={[
           styles.input,
           theme.typography.body,
@@ -71,11 +79,17 @@ export function SearchField({
             },
           ]}
         >
-          <AppIcon
-            name="x"
-            size={theme.iconSize.sm}
-            color={theme.colors.textSecondary}
-          />
+          <View
+            style={[
+              styles.clearBadge,
+              {
+                backgroundColor: theme.colors.surfaceMuted,
+                borderRadius: theme.radius.pill,
+              },
+            ]}
+          >
+            <AppIcon name="x" size={14} color={theme.colors.textSecondary} />
+          </View>
         </Pressable>
       ) : null}
     </View>
@@ -84,6 +98,14 @@ export function SearchField({
 
 const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center' },
+  boxFocused: { borderWidth: 1.5 },
+  boxWithClear: { paddingRight: 0 },
   input: { flex: 1, paddingVertical: 0 },
   clear: { alignItems: 'center', justifyContent: 'center' },
+  clearBadge: {
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

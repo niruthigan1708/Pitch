@@ -6,6 +6,8 @@ import { AppIcon, type FeatherIconName } from './AppIcon';
 interface RemoteImageProps {
   uri?: string;
   size: number;
+  /** Optional height override for rectangular thumbnails (e.g. grounds). */
+  height?: number;
   fallbackIcon: FeatherIconName;
   resizeMode?: 'cover' | 'contain';
   rounded?: boolean;
@@ -15,15 +17,17 @@ interface RemoteImageProps {
 export function RemoteImage({
   uri,
   size,
+  height,
   fallbackIcon,
   resizeMode = 'cover',
   rounded = false,
 }: RemoteImageProps) {
   const theme = useTheme();
   const [failed, setFailed] = useState(false);
+  const boxHeight = height ?? size;
   const frame: ImageStyle = {
     width: size,
-    height: size,
+    height: boxHeight,
     borderRadius: rounded ? size / 2 : theme.radius.md,
     backgroundColor: theme.colors.surfaceMuted,
   };
@@ -33,7 +37,7 @@ export function RemoteImage({
       <View style={[styles.center, frame]}>
         <AppIcon
           name={fallbackIcon}
-          size={size * 0.4}
+          size={Math.min(size, boxHeight) * 0.42}
           color={theme.colors.textMuted}
         />
       </View>

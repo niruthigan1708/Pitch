@@ -1,11 +1,13 @@
 import React from 'react';
 import { StatusBar } from 'react-native';
 import { RootNavigator } from '../navigation/RootNavigator';
+import { useTheme } from '../theme/ThemeProvider';
 import { AppProviders } from './providers/AppProviders';
 
-/** Every screen starts with the brand-green header or hero, so icons are light. */
+/** Adapts status bar icon contrast to light/dark surfaces; dark-hero screens override when focused. */
 function ThemedStatusBar() {
-  return <StatusBar barStyle="light-content" />;
+  const theme = useTheme();
+  return <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} />;
 }
 
 export default function App() {

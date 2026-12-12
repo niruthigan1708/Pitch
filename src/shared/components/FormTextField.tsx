@@ -36,20 +36,31 @@ export function FormTextField({
     : focused
     ? theme.colors.primary
     : theme.colors.border;
+  const multiline = Boolean(inputProps.multiline);
 
   return (
     <View style={{ gap: theme.spacing.xs }}>
-      <AppText variant="subtitle" style={theme.typography.caption}>
+      <AppText
+        variant="caption"
+        color={error ? theme.colors.danger : theme.colors.textSecondary}
+        style={styles.label}
+      >
         {label}
       </AppText>
       <View
         style={[
           styles.inputRow,
+          focused || error ? styles.inputRowActive : styles.inputRowDefault,
+          multiline ? styles.inputRowMultiline : null,
+          // Spread instead of `minHeight: undefined`: an undefined value
+          // would override the multiline style's minHeight when flattened.
+          multiline ? null : { minHeight: theme.minTouchTarget },
           {
-            minHeight: theme.minTouchTarget,
             borderColor,
             borderRadius: theme.radius.md,
-            backgroundColor: theme.colors.surface,
+            backgroundColor: focused
+              ? theme.colors.surface
+              : theme.colors.surfaceMuted,
           },
         ]}
       >
@@ -71,10 +82,12 @@ export function FormTextField({
           style={[
             styles.input,
             theme.typography.body,
+            multiline
+              ? [styles.inputMultiline, { paddingVertical: theme.spacing.md }]
+              : [styles.inputSingleline, { minHeight: theme.minTouchTarget }],
             {
               color: theme.colors.textPrimary,
               paddingHorizontal: theme.spacing.md,
-              minHeight: theme.minTouchTarget,
             },
           ]}
         />
@@ -90,6 +103,7 @@ export function FormTextField({
           >
             <AppIcon
               name={hidden ? 'eye' : 'eye-off'}
+              size={theme.iconSize.sm}
               color={theme.colors.textSecondary}
             />
           </Pressable>
@@ -112,12 +126,17 @@ export function FormTextField({
 }
 
 const styles = StyleSheet.create({
+  label: { fontWeight: '700' },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1.5,
   },
+  inputRowDefault: { borderWidth: 1 },
+  inputRowActive: { borderWidth: 1.5 },
+  inputRowMultiline: { minHeight: 120, alignItems: 'flex-start' },
   input: { flex: 1 },
+  inputSingleline: { paddingVertical: 0 },
+  inputMultiline: { minHeight: 120 },
   toggle: { alignItems: 'center', justifyContent: 'center' },
   errorRow: { flexDirection: 'row', alignItems: 'center' },
 });

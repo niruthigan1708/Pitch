@@ -51,13 +51,17 @@ export function PrimaryButton({
       style={({ pressed }) => [
         styles.base,
         {
-          minHeight: theme.minTouchTarget,
+          minHeight: theme.minTouchTarget + 2,
           paddingHorizontal: theme.spacing.xl,
           borderRadius: theme.radius.md,
-          backgroundColor: background,
-          borderColor: theme.colors.primary,
+          backgroundColor:
+            pressed && variant === 'outline' && !isDisabled
+              ? theme.colors.primarySoft
+              : background,
+          borderColor:
+            variant === 'outline' ? theme.colors.primary : 'transparent',
           borderWidth: variant === 'outline' ? 1.5 : 0,
-          opacity: isDisabled ? 0.6 : pressed ? 0.85 : 1,
+          opacity: isDisabled ? 0.55 : pressed ? 0.88 : 1,
         },
       ]}
     >

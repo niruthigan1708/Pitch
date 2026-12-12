@@ -53,19 +53,33 @@ export function ActionSheet({
             cardSurface(theme, true),
             styles.squareBottom,
             {
-              paddingTop: theme.spacing.lg,
+              borderTopLeftRadius: theme.radius.xl,
+              borderTopRightRadius: theme.radius.xl,
+              paddingTop: theme.spacing.sm,
               paddingBottom: insets.bottom + theme.spacing.md,
               paddingHorizontal: theme.spacing.md,
             },
           ]}
         >
+          <View
+            style={[
+              styles.grabber,
+              {
+                backgroundColor: theme.colors.border,
+                marginBottom: theme.spacing.md,
+              },
+            ]}
+          />
           <AppText
             variant="subtitle"
             accessibilityRole="header"
             numberOfLines={1}
             style={{
               paddingHorizontal: theme.spacing.md,
-              paddingBottom: theme.spacing.sm,
+              paddingBottom: theme.spacing.md,
+              marginBottom: theme.spacing.xs,
+              borderBottomWidth: StyleSheet.hairlineWidth,
+              borderBottomColor: theme.colors.border,
             }}
           >
             {title}
@@ -74,6 +88,9 @@ export function ActionSheet({
             const color = action.destructive
               ? theme.colors.danger
               : theme.colors.textPrimary;
+            const badgeBg = action.destructive
+              ? theme.colors.dangerSurface
+              : theme.colors.surfaceMuted;
             return (
               <Pressable
                 key={action.label}
@@ -88,9 +105,9 @@ export function ActionSheet({
                 style={({ pressed }) => [
                   styles.row,
                   {
-                    minHeight: theme.minTouchTarget,
+                    minHeight: theme.minTouchTarget + 4,
                     gap: theme.spacing.md,
-                    paddingHorizontal: theme.spacing.md,
+                    paddingHorizontal: theme.spacing.sm,
                     borderRadius: theme.radius.md,
                     backgroundColor: pressed
                       ? theme.colors.surfaceMuted
@@ -99,12 +116,24 @@ export function ActionSheet({
                   },
                 ]}
               >
-                <AppIcon
-                  name={action.icon}
-                  size={theme.iconSize.md}
-                  color={color}
-                />
-                <AppText color={color}>{action.label}</AppText>
+                <View
+                  style={[
+                    styles.iconBadge,
+                    {
+                      backgroundColor: badgeBg,
+                      borderRadius: theme.radius.sm,
+                    },
+                  ]}
+                >
+                  <AppIcon
+                    name={action.icon}
+                    size={theme.iconSize.sm}
+                    color={color}
+                  />
+                </View>
+                <AppText color={color} style={styles.actionLabel}>
+                  {action.label}
+                </AppText>
               </Pressable>
             );
           })}
@@ -118,6 +147,14 @@ export function ActionSheet({
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end' },
   sheet: { width: '100%', maxWidth: 560, alignSelf: 'center' },
+  grabber: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center' },
   row: { flexDirection: 'row', alignItems: 'center' },
+  iconBadge: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionLabel: { fontWeight: '600' },
   squareBottom: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
 });

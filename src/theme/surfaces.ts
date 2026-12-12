@@ -2,8 +2,8 @@ import type { ViewStyle } from 'react-native';
 import type { Theme } from './theme';
 
 /**
- * Card look shared by lists and panels: a soft shadow in light mode, and a
- * hairline border in dark mode, where shadows do not show.
+ * Card look shared by lists and panels: borderless elevated surface in light
+ * mode against the neutral canvas, and a hairline border in dark mode.
  */
 export function cardSurface(theme: Theme, raised = false): ViewStyle {
   return {
@@ -12,6 +12,10 @@ export function cardSurface(theme: Theme, raised = false): ViewStyle {
     borderWidth: theme.dark ? 1 : 0,
     borderColor: theme.colors.border,
     shadowColor: theme.colors.shadow,
-    ...(raised ? theme.elevation.raised : theme.elevation.card),
+    ...(theme.dark
+      ? {}
+      : raised
+      ? theme.elevation.raised
+      : theme.elevation.card),
   };
 }

@@ -37,28 +37,52 @@ export function StatusView({
       ]}
     >
       {loading ? (
-        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <View
+          style={[
+            styles.badge,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.border,
+            },
+          ]}
+        >
+          <ActivityIndicator size="large" color={theme.colors.primary} />
+        </View>
       ) : (
-        <AppIcon
-          name={icon}
-          size={theme.iconSize.xl}
-          color={theme.colors.textMuted}
-        />
+        <View
+          style={[
+            styles.badge,
+            {
+              backgroundColor: theme.colors.surfaceMuted,
+              borderColor: theme.colors.border,
+            },
+          ]}
+        >
+          <AppIcon
+            name={icon}
+            size={theme.iconSize.lg}
+            color={theme.colors.primary}
+          />
+        </View>
       )}
-      <AppText variant="subtitle" style={styles.center}>
-        {title}
-      </AppText>
-      {message ? (
-        <AppText color={theme.colors.textSecondary} style={styles.center}>
-          {message}
+      <View style={[styles.copy, { gap: theme.spacing.xs }]}>
+        <AppText variant="subtitle" style={styles.center}>
+          {title}
         </AppText>
-      ) : null}
+        {message ? (
+          <AppText color={theme.colors.textSecondary} style={styles.center}>
+            {message}
+          </AppText>
+        ) : null}
+      </View>
       {actionLabel && onAction ? (
-        <PrimaryButton
-          label={actionLabel}
-          icon={actionIcon}
-          onPress={onAction}
-        />
+        <View style={styles.actionWrap}>
+          <PrimaryButton
+            label={actionLabel}
+            icon={actionIcon}
+            onPress={onAction}
+          />
+        </View>
       ) : null}
     </View>
   );
@@ -69,9 +93,19 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    maxWidth: 480,
+    maxWidth: 420,
     width: '100%',
     alignSelf: 'center',
   },
+  badge: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  copy: { alignItems: 'center' },
+  actionWrap: { marginTop: 4 },
   center: { textAlign: 'center' },
 });

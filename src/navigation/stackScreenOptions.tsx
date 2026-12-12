@@ -23,20 +23,25 @@ function HeaderBackButton({ onPress }: { onPress: () => void }) {
         },
       ]}
     >
-      <AppIcon name="arrow-left" color={theme.colors.onHero} />
+      <AppIcon name="arrow-left" color={theme.colors.textPrimary} />
     </Pressable>
   );
 }
 
 /**
- * Brand-green headers with light text, shared by every stack and the Profile tab.
+ * Clean, airy surface headers with dark ink in light mode and crisp light text
+ * in dark mode, shared by secondary stacks and the Profile tab.
  */
 export function useBrandedHeaderOptions() {
   const theme = useTheme();
   return {
-    headerStyle: { backgroundColor: theme.colors.hero },
-    headerTintColor: theme.colors.onHero,
-    headerTitleStyle: { fontWeight: '800' as const },
+    headerStyle: { backgroundColor: theme.colors.background },
+    headerTintColor: theme.colors.textPrimary,
+    headerTitleStyle: {
+      fontSize: 18,
+      fontWeight: '800' as const,
+      letterSpacing: -0.3,
+    },
     headerShadowVisible: false,
   };
 }

@@ -8,6 +8,8 @@
 
 export interface ColorPalette {
   primary: string;
+  /** Subtle tinted fill for active pills, icon badges and selected chips. */
+  primarySoft: string;
   onPrimary: string;
   accent: string;
   background: string;
@@ -47,74 +49,76 @@ export interface ColorPalette {
 }
 
 export const lightColors: ColorPalette = {
-  primary: '#166534',
+  primary: '#047857',
+  primarySoft: '#E6F6F0',
   onPrimary: '#FFFFFF',
-  accent: '#C62828',
-  background: '#F2F5F0',
+  accent: '#DC2626',
+  background: '#F4F5F7',
   surface: '#FFFFFF',
-  surfaceMuted: '#E6EDE4',
-  border: '#D8E0D4',
-  textPrimary: '#1A1C19',
-  textSecondary: '#44483F',
-  textMuted: '#72776C',
-  danger: '#B3261E',
-  dangerSurface: '#FCE8E6',
-  success: '#2E7D32',
-  successSurface: '#E6F4EA',
-  info: '#1E5BA8',
-  infoSurface: '#E8F0FB',
-  warning: '#8A5300',
-  warningSurface: '#FFF3DC',
-  favourite: '#D32F2F',
-  favouriteSurface: '#FDECEC',
-  tabInactive: '#72776C',
-  hero: '#0B3D22',
-  heroRaised: '#17603A',
+  surfaceMuted: '#ECEEF2',
+  border: '#E2E5EA',
+  textPrimary: '#111827',
+  textSecondary: '#4B5563',
+  textMuted: '#6B7280',
+  danger: '#B91C1C',
+  dangerSurface: '#FEE2E2',
+  success: '#047857',
+  successSurface: '#DCFCE7',
+  info: '#1D4ED8',
+  infoSurface: '#DBEAFE',
+  warning: '#92400E',
+  warningSurface: '#FEF3C7',
+  favourite: '#E11D48',
+  favouriteSurface: '#FFE4E6',
+  tabInactive: '#6B7280',
+  hero: '#111827',
+  heroRaised: '#1F2937',
   onHero: '#FFFFFF',
-  onHeroMuted: '#C9E4D2',
-  highlight: '#F4B400',
-  onHighlight: '#1A1C19',
-  pitchStrip: '#D9C38C',
-  shadow: '#0B1F14',
-  backdrop: 'rgba(0, 0, 0, 0.45)',
+  onHeroMuted: '#CBD5E1',
+  highlight: '#F59E0B',
+  onHighlight: '#111827',
+  pitchStrip: '#DFC78C',
+  shadow: '#0F172A',
+  backdrop: 'rgba(17, 24, 39, 0.55)',
 };
 
 /**
- * Dark palette: same roles as the light one. Primary turns light green so it
- * stays readable as text on dark surfaces, with dark text on top of it.
+ * Dark palette: same roles as the light one. Primary turns bright emerald so
+ * it stays readable as text on dark surfaces, with dark text on top of it.
  * Contrast pairs are checked in theme.test.ts.
  */
 export const darkColors: ColorPalette = {
-  primary: '#8FD694',
-  onPrimary: '#0B2810',
-  accent: '#FF8A80',
-  background: '#121411',
-  surface: '#1C1F1B',
-  surfaceMuted: '#2A2E28',
-  border: '#3C4139',
-  textPrimary: '#E3E4DD',
-  textSecondary: '#C4C8BC',
-  textMuted: '#A1A699',
-  danger: '#F2B8B5',
-  dangerSurface: '#3B1B19',
-  success: '#9AD7A3',
-  successSurface: '#16301D',
-  info: '#A8C7FA',
-  infoSurface: '#1A2B45',
-  warning: '#F5C26B',
-  warningSurface: '#3A2C10',
-  favourite: '#FF8A80',
-  favouriteSurface: '#3D1C1A',
-  tabInactive: '#A1A699',
-  hero: '#0E2E1C',
-  heroRaised: '#22573A',
-  onHero: '#F1F5EE',
-  onHeroMuted: '#B9D3C1',
-  highlight: '#F5C542',
-  onHighlight: '#1A1400',
-  pitchStrip: '#C9B27A',
+  primary: '#34D399',
+  primarySoft: '#102A22',
+  onPrimary: '#052E1E',
+  accent: '#FB7185',
+  background: '#0B0C0E',
+  surface: '#14161A',
+  surfaceMuted: '#1E2128',
+  border: '#2A2E37',
+  textPrimary: '#F3F4F6',
+  textSecondary: '#B0B6C2',
+  textMuted: '#8B92A1',
+  danger: '#FCA5A5',
+  dangerSurface: '#381B1E',
+  success: '#6EE7B7',
+  successSurface: '#0F2D21',
+  info: '#93C5FD',
+  infoSurface: '#17253D',
+  warning: '#FCD34D',
+  warningSurface: '#34260D',
+  favourite: '#FB7185',
+  favouriteSurface: '#3B1923',
+  tabInactive: '#8B92A1',
+  hero: '#111318',
+  heroRaised: '#1F242D',
+  onHero: '#F9FAFB',
+  onHeroMuted: '#B0B6C2',
+  highlight: '#FBBF24',
+  onHighlight: '#111827',
+  pitchStrip: '#CCB378',
   shadow: '#000000',
-  backdrop: 'rgba(0, 0, 0, 0.6)',
+  backdrop: 'rgba(0, 0, 0, 0.7)',
 };
 
 export const spacing = {
@@ -129,31 +133,54 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  sm: 6,
+  sm: 8,
   md: 12,
-  lg: 20,
-  xl: 28,
+  lg: 16,
+  xl: 24,
   pill: 999,
 } as const;
 
 export const typography = {
   display: {
-    fontSize: 36,
-    lineHeight: 42,
+    fontSize: 34,
+    lineHeight: 40,
     fontWeight: '900',
-    letterSpacing: 2,
+    letterSpacing: 2.5,
   },
-  title: { fontSize: 24, lineHeight: 30, fontWeight: '800' },
-  subtitle: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
-  body: { fontSize: 15, lineHeight: 22, fontWeight: '400' },
-  caption: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
-  button: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
+  title: {
+    fontSize: 24,
+    lineHeight: 30,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+  },
+  body: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '400',
+  },
+  caption: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '500',
+  },
+  button: {
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '700',
+    letterSpacing: 0.1,
+  },
   /** Small all-caps label above headings. */
   overline: {
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 11,
+    lineHeight: 15,
     fontWeight: '800',
-    letterSpacing: 1.5,
+    letterSpacing: 1.4,
   },
 } as const;
 
@@ -172,16 +199,16 @@ export const iconSize = {
 /** Soft card shadow; the colour comes from the palette. */
 export const elevation = {
   card: {
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   raised: {
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.14,
+    shadowOpacity: 0.1,
     shadowRadius: 20,
-    elevation: 8,
+    elevation: 6,
   },
 } as const;
 

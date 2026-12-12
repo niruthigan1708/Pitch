@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { cardSurface } from '../../theme/surfaces';
 import { useTheme } from '../../theme/ThemeProvider';
 import { AppIcon, type FeatherIconName } from './AppIcon';
@@ -16,6 +16,8 @@ interface SegmentedControlProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   accessibilityLabel: string;
+  /** 'track' = recessed bar (4+ items), 'pills' = open pill chips (Home). */
+  variant?: 'track' | 'pills';
 }
 
 export function SegmentedControl<T extends string>({
@@ -23,16 +25,80 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   accessibilityLabel,
+  variant = 'track',
 }: SegmentedControlProps<T>) {
   const theme = useTheme();
+
+  if (variant === 'pills') {
+    return (
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.pillsScroll}
+        accessibilityRole="tablist"
+        accessibilityLabel={accessibilityLabel}
+        contentContainerStyle={[styles.pillsRow, { gap: theme.spacing.sm }]}
+      >
+        {options.map(option => {
+          const selected = option.value === value;
+          const color = selected
+            ? theme.colors.onPrimary
+            : theme.colors.textSecondary;
+          return (
+            <Pressable
+              key={option.value}
+              accessibilityRole="tab"
+              accessibilityLabel={option.label}
+              accessibilityState={{ selected }}
+              onPress={() => onChange(option.value)}
+              style={({ pressed }) => [
+                styles.pill,
+                selected ? null : cardSurface(theme),
+                {
+                  minHeight: theme.minTouchTarget,
+                  borderRadius: theme.radius.pill,
+                  paddingHorizontal: theme.spacing.md,
+                  gap: theme.spacing.xs,
+                  backgroundColor: selected
+                    ? theme.colors.primary
+                    : theme.colors.surface,
+                  opacity: pressed && !selected ? 0.75 : 1,
+                },
+              ]}
+            >
+              {option.icon ? (
+                <AppIcon
+                  name={option.icon}
+                  size={theme.iconSize.sm}
+                  color={color}
+                />
+              ) : null}
+              <AppText
+                variant="caption"
+                color={color}
+                numberOfLines={1}
+                style={selected ? styles.selectedLabel : styles.label}
+              >
+                {option.label}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    );
+  }
+
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
       style={[
         styles.track,
-        cardSurface(theme),
+        theme.dark ? styles.trackDark : null,
         {
+          backgroundColor: theme.colors.surfaceMuted,
+          borderRadius: theme.radius.lg,
+          borderColor: theme.colors.border,
           padding: theme.spacing.xs,
           gap: theme.spacing.xs,
         },
@@ -41,7 +107,7 @@ export function SegmentedControl<T extends string>({
       {options.map(option => {
         const selected = option.value === value;
         const color = selected
-          ? theme.colors.onPrimary
+          ? theme.colors.primary
           : theme.colors.textSecondary;
         return (
           <Pressable
@@ -52,12 +118,14 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(option.value)}
             style={({ pressed }) => [
               styles.segment,
+              selected ? cardSurface(theme) : null,
               {
-                minHeight: theme.minTouchTarget,
+                minHeight: theme.minTouchTarget - theme.spacing.xs,
                 borderRadius: theme.radius.md,
+                paddingHorizontal: theme.spacing.sm,
                 gap: theme.spacing.xs,
                 backgroundColor: selected
-                  ? theme.colors.primary
+                  ? theme.colors.surface
                   : 'transparent',
                 opacity: pressed && !selected ? 0.7 : 1,
               },
@@ -70,7 +138,12 @@ export function SegmentedControl<T extends string>({
                 color={color}
               />
             ) : null}
-            <AppText variant="button" color={color} numberOfLines={1}>
+            <AppText
+              variant="caption"
+              color={selected ? theme.colors.textPrimary : color}
+              numberOfLines={1}
+              style={selected ? styles.selectedLabel : styles.label}
+            >
               {option.label}
             </AppText>
           </Pressable>
@@ -82,10 +155,20 @@ export function SegmentedControl<T extends string>({
 
 const styles = StyleSheet.create({
   track: { flexDirection: 'row' },
+  trackDark: { borderWidth: 1 },
+  pillsScroll: { flexGrow: 0 },
+  pillsRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 2 },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   segment: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  label: { fontWeight: '600' },
+  selectedLabel: { fontWeight: '700' },
 });

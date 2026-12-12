@@ -46,9 +46,11 @@ export function Notice({
       accessibilityLiveRegion="polite"
       style={[
         styles.row,
+        styles.accentBar,
         {
           backgroundColor: palette.bg,
           borderRadius: theme.radius.md,
+          borderLeftColor: palette.fg,
           paddingLeft: theme.spacing.md,
           gap: theme.spacing.sm,
         },
@@ -57,14 +59,15 @@ export function Notice({
     >
       <AppIcon
         name={icon ?? ICONS[tone]}
-        size={theme.iconSize.md}
+        size={theme.iconSize.sm}
         color={palette.fg}
       />
       <AppText
-        variant="body"
+        variant="caption"
         color={palette.fg}
         style={[
           styles.text,
+          styles.message,
           actionLabel ? { paddingVertical: theme.spacing.md } : null,
         ]}
       >
@@ -98,6 +101,8 @@ export function Notice({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
+  accentBar: { borderLeftWidth: 3.5 },
   text: { flex: 1 },
+  message: { lineHeight: 19 },
   action: { alignItems: 'center', justifyContent: 'center' },
 });
