@@ -72,6 +72,17 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+/**
+ * Release signing is opt-in: set all four PITCH_UPLOAD_* properties in
+ * ~/.gradle/gradle.properties to sign release builds with your own key.
+ */
+def hasReleaseKey = [
+    'PITCH_UPLOAD_STORE_FILE',
+    'PITCH_UPLOAD_STORE_PASSWORD',
+    'PITCH_UPLOAD_KEY_ALIAS',
+    'PITCH_UPLOAD_KEY_PASSWORD',
+].every { project.hasProperty(it) }
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -92,15 +103,25 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Real release key, read from ~/.gradle/gradle.properties (never from
+        // this repo). See "Release signing" in the README.
+        if (hasReleaseKey) {
+            release {
+                storeFile file(findProperty('PITCH_UPLOAD_STORE_FILE'))
+                storePassword findProperty('PITCH_UPLOAD_STORE_PASSWORD')
+                keyAlias findProperty('PITCH_UPLOAD_KEY_ALIAS')
+                keyPassword findProperty('PITCH_UPLOAD_KEY_PASSWORD')
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Signed with the release key when one is configured; otherwise
+            // with the debug key, which is only fit for local testing.
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
