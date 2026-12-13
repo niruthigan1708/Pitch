@@ -6,6 +6,7 @@ import {
   SEED_PLAYERS,
   SEED_TEAMS,
 } from '../../../domain/catalog/seed';
+import { pickSpotlight } from '../../../domain/catalog/spotlight';
 import { formatDay } from '../../../domain/diary/diaryDate';
 import { XI_SIZE } from '../../../domain/myXi/myXi';
 import type { CatalogItem, ItemSummary } from '../../../domain/item';
@@ -40,16 +41,10 @@ function teamShortCode(team: CatalogItem): string {
     .join('');
 }
 
-function pickSpotlightItem(): CatalogItem | undefined {
-  const candidates = [...SEED_GROUNDS, ...SEED_PLAYERS].filter(
-    item => item.baseRating >= 4 && !!item.imageUrl,
-  );
-  if (candidates.length === 0) {
-    return SEED_GROUNDS[0] ?? SEED_PLAYERS[0];
-  }
-  const dayIndex = new Date().getDate() % candidates.length;
-  return candidates[dayIndex];
-}
+const SPOTLIGHT_POOL: readonly CatalogItem[] = [
+  ...SEED_GROUNDS,
+  ...SEED_PLAYERS,
+];
 
 /**
  * Rich Home overview shown under the Overview pill:
@@ -77,7 +72,17 @@ export function HomeDashboard({
     ? xi.players.find(player => player.id === xi.captainId)
     : undefined;
 
-  const spotlight = useMemo(() => pickSpotlightItem(), []);
+  // Joined into a string so the memo only re-runs when the XI's members change.
+  const xiPlayerIds = xi.players.map(player => player.id).join(',');
+  const spotlight = useMemo(
+    () =>
+      pickSpotlight(
+        SPOTLIGHT_POOL,
+        new Date(),
+        new Set(xiPlayerIds ? xiPlayerIds.split(',') : []),
+      ),
+    [xiPlayerIds],
+  );
 
   const diaryMemories = useMemo(
     () =>
