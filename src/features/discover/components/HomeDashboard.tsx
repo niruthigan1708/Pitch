@@ -7,6 +7,7 @@ import {
   SEED_TEAMS,
 } from '../../../domain/catalog/seed';
 import { pickSpotlight } from '../../../domain/catalog/spotlight';
+import { useLocalDay } from '../../../shared/hooks/useLocalDay';
 import { formatDay } from '../../../domain/diary/diaryDate';
 import { XI_SIZE } from '../../../domain/myXi/myXi';
 import type { CatalogItem, ItemSummary } from '../../../domain/item';
@@ -72,16 +73,20 @@ export function HomeDashboard({
     ? xi.players.find(player => player.id === xi.captainId)
     : undefined;
 
-  // Joined into a string so the memo only re-runs when the XI's members change.
+  // Refreshes when the app returns to the foreground on a new day.
+  const day = useLocalDay();
+  // Joined into a string so the memo only re-runs when the XI's members
+  // change (not on reorders or captain changes). `favourites` is memoised
+  // by its selector.
   const xiPlayerIds = xi.players.map(player => player.id).join(',');
   const spotlight = useMemo(
     () =>
-      pickSpotlight(
-        SPOTLIGHT_POOL,
-        new Date(),
-        new Set(xiPlayerIds ? xiPlayerIds.split(',') : []),
-      ),
-    [xiPlayerIds],
+      pickSpotlight(SPOTLIGHT_POOL, day, {
+        excludedPlayerIds: new Set(xiPlayerIds ? xiPlayerIds.split(',') : []),
+        favourites,
+        teams: SEED_TEAMS,
+      }),
+    [day, xiPlayerIds, favourites],
   );
 
   const diaryMemories = useMemo(
