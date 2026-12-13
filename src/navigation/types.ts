@@ -22,6 +22,8 @@ export type HomeStackParamList = {
   HomeList: undefined;
   Details: DetailsParams;
   DiaryEntry: DiaryEntryParams;
+  /** Every diary entry, with search and filters. */
+  DiaryList: undefined;
 };
 
 /** Favourites has its own Details, so Back returns to the Favourites list. */

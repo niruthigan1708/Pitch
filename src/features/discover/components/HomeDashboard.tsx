@@ -28,6 +28,7 @@ interface HomeDashboardProps {
   onPressItem: (item: ItemSummary) => void;
   onOpenMyXi: () => void;
   onOpenTeams: () => void;
+  onOpenDiary: () => void;
 }
 
 function teamShortCode(team: CatalogItem): string {
@@ -56,6 +57,7 @@ export function HomeDashboard({
   onPressItem,
   onOpenMyXi,
   onOpenTeams,
+  onOpenDiary,
 }: HomeDashboardProps) {
   const theme = useTheme();
   const xi = useAppSelector(selectMyXi);
@@ -301,13 +303,33 @@ export function HomeDashboard({
       {/* 3. Recent Diary Memories or Quick Favourites */}
       {diaryMemories.length > 0 ? (
         <View style={{ gap: theme.spacing.xs }}>
-          <AppText
-            variant="overline"
-            color={theme.colors.textMuted}
-            style={{ paddingHorizontal: theme.spacing.xs }}
-          >
-            RECENT DIARY
-          </AppText>
+          <View style={styles.sectionHeader}>
+            <AppText
+              variant="overline"
+              color={theme.colors.textMuted}
+              style={{ paddingHorizontal: theme.spacing.xs }}
+            >
+              RECENT DIARY
+            </AppText>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="View all diary entries"
+              hitSlop={theme.spacing.sm}
+              onPress={onOpenDiary}
+              style={({ pressed }) => [
+                styles.seeAllButton,
+                { opacity: pressed ? 0.6 : 1 },
+              ]}
+            >
+              <AppText
+                variant="caption"
+                color={theme.colors.primary}
+                style={styles.seeAllText}
+              >
+                View all
+              </AppText>
+            </Pressable>
+          </View>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}

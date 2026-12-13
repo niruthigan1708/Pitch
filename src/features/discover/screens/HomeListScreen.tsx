@@ -91,6 +91,11 @@ export function HomeListScreen({ navigation }: Props) {
     [navigation],
   );
 
+  const openDiary = useCallback(
+    () => navigation.navigate('DiaryList'),
+    [navigation],
+  );
+
   const openTeams = useCallback(() => {
     setSegment('team');
     setQuery('');
@@ -213,6 +218,7 @@ export function HomeListScreen({ navigation }: Props) {
           onPressItem={openDetails}
           onOpenMyXi={openMyXi}
           onOpenTeams={openTeams}
+          onOpenDiary={openDiary}
         />
       ) : segment === 'overview' || segment === 'player' ? (
         <PlayersList

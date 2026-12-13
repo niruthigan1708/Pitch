@@ -9,7 +9,11 @@ import {
   type DiaryEntry,
   type DiaryState,
 } from '../../domain/diary/diary';
-import type { FavouriteKey } from '../../domain/favourites/favourites';
+import type { DiaryListItem } from '../../domain/diary/diarySearch';
+import type {
+  FavouriteKey,
+  FavouritesState,
+} from '../../domain/favourites/favourites';
 
 /**
  * Diary entries, saved to MMKV by the slice persister (see app/store.ts).
@@ -68,4 +72,31 @@ export const selectRecentDiaryEntries = createSelector(
     Object.values(diary.byId)
       .sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt - a.updatedAt)
       .slice(0, 5),
+);
+
+interface WithDiaryAndFavourites extends WithDiary {
+  favourites: FavouritesState;
+}
+
+/**
+ * Every entry joined with the favourite it is about, for the Diary screen.
+ * Entries are deleted with their favourite, so a missing favourite is only
+ * possible mid-update; such entries are skipped.
+ */
+export const selectDiaryListItems = createSelector(
+  [selectDiaryState, (state: WithDiaryAndFavourites) => state.favourites.byKey],
+  (diary, favouritesByKey): DiaryListItem[] =>
+    Object.values(diary.byId).flatMap(entry => {
+      const favourite = favouritesByKey[entry.itemKey];
+      return favourite
+        ? [
+            {
+              entry,
+              title: favourite.title,
+              kind: favourite.kind,
+              ...(favourite.imageUrl ? { imageUrl: favourite.imageUrl } : {}),
+            },
+          ]
+        : [];
+    }),
 );
