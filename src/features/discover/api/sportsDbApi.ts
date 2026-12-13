@@ -41,6 +41,13 @@ import type {
   TeamsResponse,
   VenuesResponse,
 } from '../../../domain/catalog/sportsDbTypes';
+import { toIsoDay } from '../../../domain/diary/diaryDate';
+import {
+  mapEvents,
+  mergeMatches,
+  seasonToShow,
+  type Match,
+} from '../../../domain/matches/matches';
 import { env } from '../../../shared/config/env';
 import { cacheKeys, catalogCache } from './catalogCache';
 
@@ -59,6 +66,9 @@ const TEAMS_PER_PLAYERS_PAGE = 2;
 const TEAMS_PER_GROUNDS_PAGE = 3;
 
 const IPL_TEAMS_PATH = '/search_all_teams.php?l=Indian%20Premier%20League';
+const IPL_LEAGUE_ID = '4460';
+// Fixtures and scores change during the season, so cache them for less time.
+const MATCHES_MAX_AGE_MS = 60 * 60 * 1000;
 
 // Result shapes ---------------------------------------------------------------
 
@@ -70,6 +80,12 @@ export interface CatalogListResult {
 
 export interface CatalogPage extends CatalogListResult {
   hasMore: boolean;
+}
+
+export interface MatchesResult {
+  matches: Match[];
+  origin: DataOrigin;
+  reason?: FallbackReason;
 }
 
 export interface CatalogDetailResult {
@@ -179,6 +195,52 @@ function resolveSquad(
   });
 }
 
+/**
+ * Next fixtures and the latest result, plus the season they belong to. The
+ * free key returns only part of each list (see domain/matches).
+ */
+function resolveMatches(callApi: CallApi): Promise<ResolveResult<Match[]>> {
+  const events = (raw: unknown) => mapEvents(field<unknown>(raw, 'events'));
+  return resolveWithFallback<Match[]>({
+    now: Date.now(),
+    maxAgeMs: MATCHES_MAX_AGE_MS,
+    readCache: () => catalogCache.read(cacheKeys.matches),
+    writeCache: entry => catalogCache.write(cacheKeys.matches, entry),
+    fetchRemote: async () => {
+      // Sequential on purpose: the rate gate spaces the calls out.
+      const next = await fetchMapped(
+        callApi,
+        `/eventsnextleague.php?id=${IPL_LEAGUE_ID}`,
+        events,
+      );
+      const past = await fetchMapped(
+        callApi,
+        `/eventspastleague.php?id=${IPL_LEAGUE_ID}`,
+        events,
+      );
+      if (!next.ok && !past.ok) {
+        return past;
+      }
+      const latest = past.ok ? past.data : [];
+      const season = seasonToShow(latest, toIsoDay(Date.now()));
+      const seasonList = await fetchMapped(
+        callApi,
+        `/eventsseason.php?id=${IPL_LEAGUE_ID}&s=${encodeURIComponent(season)}`,
+        events,
+      );
+      return {
+        ok: true,
+        data: mergeMatches(
+          seasonList.ok ? seasonList.data : [],
+          latest,
+          next.ok ? next.data : [],
+        ),
+      };
+    },
+    isUsable: matches => matches.length > 0,
+  });
+}
+
 const DETAIL_LOOKUPS: Record<
   ItemKind,
   { path: (id: string) => string; map: (raw: unknown) => CatalogItem | null }
@@ -248,6 +310,18 @@ export const sportsDbApi = createApi({
   baseQuery: gatedBaseQuery,
   keepUnusedDataFor: DAY_SECONDS,
   endpoints: build => ({
+    /** IPL fixtures and results (partial with the free key). */
+    getMatches: build.query<MatchesResult, void>({
+      queryFn: async (_arg, _api, _extra, callApi) => {
+        const result = await resolveMatches(callApi);
+        return result.ok
+          ? {
+              data: { matches: result.value.data, ...originOf(result.value) },
+            }
+          : failure(result.reason);
+      },
+    }),
+
     getTeams: build.query<CatalogListResult, void>({
       queryFn: async (_arg, _api, _extra, callApi) => {
         const result = await resolveTeams(callApi);
@@ -378,6 +452,7 @@ export function reasonFromError(error: unknown): FallbackReason | undefined {
 
 export const {
   useGetTeamsQuery,
+  useGetMatchesQuery,
   useGetPlayersPageInfiniteQuery,
   useGetGroundsPageInfiniteQuery,
   useGetTeamSquadQuery,

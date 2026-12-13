@@ -5,6 +5,7 @@ import { DiaryListScreen } from '../features/diary/screens/DiaryListScreen';
 import { DetailsScreen } from '../features/discover/screens/DetailsScreen';
 import { HomeListScreen } from '../features/discover/screens/HomeListScreen';
 import { KIND_META } from '../features/discover/kindMeta';
+import { MatchesScreen } from '../features/matches/screens/MatchesScreen';
 import {
   stackScreenOptions,
   useBrandedHeaderOptions,
@@ -29,6 +30,11 @@ export function HomeStack() {
         name="Details"
         component={DetailsScreen}
         options={({ route }) => ({ title: KIND_META[route.params.kind].title })}
+      />
+      <Stack.Screen
+        name="Matches"
+        component={MatchesScreen}
+        options={{ title: 'Matches' }}
       />
       <Stack.Screen
         name="DiaryList"

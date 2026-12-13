@@ -7,7 +7,10 @@ import {
   SEED_TEAMS,
 } from '../../../domain/catalog/seed';
 import { pickSpotlight } from '../../../domain/catalog/spotlight';
+import { teamShortCode } from '../../../domain/catalog/teamCode';
 import { useLocalDay } from '../../../shared/hooks/useLocalDay';
+import { MatchCard } from '../../matches/components/MatchCard';
+import { useMatches } from '../../matches/useMatches';
 import { formatDay } from '../../../domain/diary/diaryDate';
 import { XI_SIZE } from '../../../domain/myXi/myXi';
 import type { CatalogItem, ItemSummary } from '../../../domain/item';
@@ -29,18 +32,7 @@ interface HomeDashboardProps {
   onOpenMyXi: () => void;
   onOpenTeams: () => void;
   onOpenDiary: () => void;
-}
-
-function teamShortCode(team: CatalogItem): string {
-  const shortFact = team.facts.find(fact => fact.label === 'Short name')?.value;
-  if (shortFact) {
-    return shortFact;
-  }
-  const words = team.title.split(' ').filter(Boolean);
-  return words
-    .slice(0, 3)
-    .map(word => word[0]?.toUpperCase() ?? '')
-    .join('');
+  onOpenMatches: () => void;
 }
 
 const SPOTLIGHT_POOL: readonly CatalogItem[] = [
@@ -58,6 +50,7 @@ export function HomeDashboard({
   onOpenMyXi,
   onOpenTeams,
   onOpenDiary,
+  onOpenMatches,
 }: HomeDashboardProps) {
   const theme = useTheme();
   const xi = useAppSelector(selectMyXi);
@@ -77,6 +70,9 @@ export function HomeDashboard({
   const viceCaptain = xi.viceCaptainId
     ? xi.players.find(player => player.id === xi.viceCaptainId)
     : undefined;
+
+  const { upcoming, results, teamsById } = useMatches();
+  const headlineMatch = upcoming[0] ?? results[0];
 
   // Refreshes when the app returns to the foreground on a new day.
   const day = useLocalDay();
@@ -299,6 +295,40 @@ export function HomeDashboard({
           ))}
         </ScrollView>
       </View>
+
+      {/* Next fixture, or the latest result off-season */}
+      {headlineMatch ? (
+        <View style={{ gap: theme.spacing.xs }}>
+          <View style={styles.sectionHeader}>
+            <AppText
+              variant="overline"
+              color={theme.colors.textMuted}
+              style={{ paddingHorizontal: theme.spacing.xs }}
+            >
+              {upcoming.length > 0 ? 'NEXT MATCH' : 'LATEST RESULT'}
+            </AppText>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="View all matches"
+              hitSlop={theme.spacing.sm}
+              onPress={onOpenMatches}
+              style={({ pressed }) => [
+                styles.seeAllButton,
+                { opacity: pressed ? 0.6 : 1 },
+              ]}
+            >
+              <AppText
+                variant="caption"
+                color={theme.colors.primary}
+                style={styles.seeAllText}
+              >
+                View all
+              </AppText>
+            </Pressable>
+          </View>
+          <MatchCard match={headlineMatch} teamsById={teamsById} />
+        </View>
+      ) : null}
 
       {/* 3. Recent Diary Memories or Quick Favourites */}
       {diaryMemories.length > 0 ? (

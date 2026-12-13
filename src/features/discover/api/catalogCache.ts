@@ -18,6 +18,7 @@ const PREFIX = CATALOG_CACHE_PREFIX;
 
 export const cacheKeys = {
   teams: 'teams',
+  matches: 'matches',
   squad: (teamId: string) => `squad:${teamId}`,
   detail: (kind: ItemKind, id: string) => `detail:${kind}:${id}`,
 };

@@ -24,6 +24,8 @@ export type HomeStackParamList = {
   DiaryEntry: DiaryEntryParams;
   /** Every diary entry, with search and filters. */
   DiaryList: undefined;
+  /** IPL fixtures and results. */
+  Matches: undefined;
 };
 
 /** Favourites has its own Details, so Back returns to the Favourites list. */
