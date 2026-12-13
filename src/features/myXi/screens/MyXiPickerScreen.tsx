@@ -109,7 +109,7 @@ export function MyXiPickerScreen({ navigation, route }: Props) {
               ? `Choose who takes ${swapOut.title}'s place (position ${
                   xi.players.indexOf(swapOut) + 1
                 }).`
-              : `${summary.count}/${XI_SIZE} picked · tap + to add or ✓ to remove`}
+              : `${summary.count}/${XI_SIZE} picked · tap the person icon to add, ✓ to remove`}
           </AppText>
         </View>
       </View>

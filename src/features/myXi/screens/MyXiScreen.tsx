@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { playerRole, type PlayerRole } from '../../../domain/myXi/balance';
 import { XI_SIZE, type XiPlayer } from '../../../domain/myXi/myXi';
 import type { MyXiStackScreenProps } from '../../../navigation/types';
 import {
@@ -24,6 +25,7 @@ import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
 import {
   selectMyXi,
+  selectXiBalanceHints,
   selectXiSummary,
   xiCaptainSet,
   xiPlayerMoved,
@@ -45,6 +47,7 @@ export function MyXiScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
   const xi = useAppSelector(selectMyXi);
   const summary = useAppSelector(selectXiSummary);
+  const balanceHints = useAppSelector(selectXiBalanceHints);
   const [menuFor, setMenuFor] = useState<XiPlayer | null>(null);
 
   const pickPlayers = () => navigation.navigate('MyXiPicker', {});
@@ -205,6 +208,15 @@ export function MyXiScreen({ navigation }: Props) {
               actionLabel={summary.count < XI_SIZE ? 'Add players' : undefined}
               onAction={summary.count < XI_SIZE ? pickPlayers : undefined}
             />
+            {balanceHints.length > 0 ? (
+              <Notice
+                tone="warning"
+                icon="alert-triangle"
+                message={`Team balance\n${balanceHints
+                  .map(hint => `• ${hint}`)
+                  .join('\n')}`}
+              />
+            ) : null}
             <View style={[styles.sectionBar, { gap: theme.spacing.sm }]}>
               <AppText variant="overline" color={theme.colors.textMuted}>
                 MATCHDAY LINEUP
@@ -270,21 +282,16 @@ function Stat({
   );
 }
 
+const ROLE_TAGS: Record<PlayerRole, string> = {
+  wicketkeeper: 'WK',
+  'all-rounder': 'AR',
+  bowler: 'BOWL',
+  batsman: 'BAT',
+};
+
 function roleTag(subtitle: string): string | undefined {
-  const lower = subtitle.toLowerCase();
-  if (lower.includes('wicket')) {
-    return 'WK';
-  }
-  if (lower.includes('all-rounder') || lower.includes('all rounder')) {
-    return 'AR';
-  }
-  if (lower.includes('bowler')) {
-    return 'BOWL';
-  }
-  if (lower.includes('batsman') || lower.includes('batter')) {
-    return 'BAT';
-  }
-  return undefined;
+  const role = playerRole(subtitle);
+  return role ? ROLE_TAGS[role] : undefined;
 }
 
 interface XiRowProps {

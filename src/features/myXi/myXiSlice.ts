@@ -3,6 +3,7 @@ import {
   createSlice,
   type PayloadAction,
 } from '@reduxjs/toolkit';
+import { xiBalanceHints } from '../../domain/myXi/balance';
 import {
   addPlayer,
   initialMyXiState,
@@ -64,3 +65,8 @@ export const selectIsInXi = (state: WithMyXi, playerId: string) =>
 
 /** Memoised, so components only re-render when the XI changes. */
 export const selectXiSummary = createSelector([selectMyXi], summarizeXi);
+
+/** Role-balance advice for the XI (memoised; empty when balanced). */
+export const selectXiBalanceHints = createSelector([selectMyXi], xi =>
+  xiBalanceHints(xi.players),
+);
