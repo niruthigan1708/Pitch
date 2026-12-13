@@ -153,6 +153,16 @@ _To be written._
 
 Jest unit tests cover the domain logic and the reducers: auth validation and session restore, API mapping and fallback, favourites, the diary reducer and cascade, photo cleanup, permission outcomes, the My XI rules (11 players, captain and vice-captain, reordering and swapping), team balance hints, the share text and restore, diary dates, the calendar grid and diary search, the daily spotlight, match parsing and splitting, search matching, theme preference, and colour contrast for both palettes. Run them with `npm test`.
 
+### End-to-end flows (Maestro)
+
+`.maestro/` holds [Maestro](https://maestro.mobile.dev/) flows for the main journeys: signing in, building an XI (captain, vice-captain, reordering, balance hint), writing and searching a diary entry, and opening matches. Install the Maestro CLI, start an emulator with the app installed, then run:
+
+```powershell
+maestro test .maestro
+```
+
+**Each flow starts from a fresh install** (`clearState`), which wipes the app's favourites, diary and XI on that device. Use a test emulator, not one with data you want to keep. The flows need network access for TheSportsDB and DummyJSON.
+
 ## Known limitations
 
 - Register is simulated: DummyJSON does not create real accounts, so only its test users can sign in.

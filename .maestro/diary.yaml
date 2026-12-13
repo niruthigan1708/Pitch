@@ -1,0 +1,39 @@
+# Saves a team as a favourite, writes a diary entry about it, and finds it
+# again from the Diary screen's search.
+appId: com.pitch
+name: Write and find a diary entry
+tags:
+  - smoke
+---
+- runFlow: login.yaml
+- tapOn: "Teams"
+- extendedWaitUntil:
+    visible: "Chennai Super Kings"
+    timeout: 30000
+- tapOn: "Chennai Super Kings"
+- extendedWaitUntil:
+    visible: "Add Chennai Super Kings to favourites"
+    timeout: 20000
+- tapOn: "Add Chennai Super Kings to favourites"
+- scrollUntilVisible:
+    element: "Add diary entry"
+- tapOn: "Add diary entry"
+- tapOn: "Entry"
+- inputText: "Final at Chepauk"
+- hideKeyboard
+- tapOn: "Save entry"
+- assertVisible: ".*Final at Chepauk.*"
+# Back to Home and into the Diary screen.
+- tapOn: "Home"
+- tapOn: "Overview"
+- scrollUntilVisible:
+    element: "View all diary entries"
+- tapOn: "View all diary entries"
+- tapOn: "Search diary entries"
+- inputText: "chepauk"
+- assertVisible: "1 entry"
+- eraseText: 10
+- inputText: "no such words"
+- assertVisible: "No matching entries"
+- tapOn: "Clear filters"
+- assertVisible: "1 entry"

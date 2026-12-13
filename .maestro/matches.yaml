@@ -1,0 +1,16 @@
+# Opens Matches from the Home card. Needs network (or a cached result).
+appId: com.pitch
+name: Open matches
+tags:
+  - smoke
+---
+- runFlow: login.yaml
+- scrollUntilVisible:
+    element: "View all matches"
+    timeout: 30000
+- tapOn: "View all matches"
+- extendedWaitUntil:
+    visible: "RESULTS|UPCOMING"
+    timeout: 30000
+- scrollUntilVisible:
+    element: ".*not the full schedule.*"

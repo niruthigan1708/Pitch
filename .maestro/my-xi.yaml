@@ -1,0 +1,40 @@
+# Adds two players, makes one captain and the other vice-captain, then
+# reorders with the menu and checks the balance hint.
+appId: com.pitch
+name: Build My XI
+tags:
+  - smoke
+---
+- runFlow: login.yaml
+- tapOn: "My XI"
+- tapOn: "Add players"
+- tapOn: "Search players"
+- inputText: "Rahane"
+- extendedWaitUntil:
+    visible: "Add Ajinkya Rahane to My XI"
+    timeout: 30000
+- tapOn: "Add Ajinkya Rahane to My XI"
+- tapOn: "Search players"
+- eraseText: 20
+- inputText: "Chahar"
+- extendedWaitUntil:
+    visible: "Add Deepak Chahar to My XI"
+    timeout: 30000
+- tapOn: "Add Deepak Chahar to My XI"
+- hideKeyboard
+- back
+- assertVisible: "Players: 2/11"
+# Balance hints for a two-player XI.
+- assertVisible: ".*No wicketkeeper yet.*"
+# Captain, then vice-captain, from each player's menu.
+- tapOn: "Options for Ajinkya Rahane"
+- tapOn: "Make captain"
+- tapOn: "Options for Deepak Chahar"
+- tapOn: "Make vice-captain"
+- assertVisible: "1. Ajinkya Rahane, captain"
+- assertVisible: "2. Deepak Chahar, vice-captain"
+# Move the vice-captain up: order and badges follow.
+- tapOn: "Options for Deepak Chahar"
+- tapOn: "Move up"
+- assertVisible: "1. Deepak Chahar, vice-captain"
+- assertVisible: "2. Ajinkya Rahane, captain"

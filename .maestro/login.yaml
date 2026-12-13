@@ -1,0 +1,21 @@
+# Signs in from a fresh install with a DummyJSON test user.
+# clearState wipes the app's data on the device (favourites, diary, XI).
+appId: com.pitch
+name: Sign in
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Sign in"
+    timeout: 20000
+- tapOn: "Username"
+- inputText: "emilys"
+- tapOn: "Password"
+- inputText: "emilyspass"
+- hideKeyboard
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Welcome, Emily"
+    timeout: 20000
