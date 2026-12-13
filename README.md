@@ -192,3 +192,7 @@ Android emulator, dark theme.
 | Details | Favourites | Diary |
 | --- | --- | --- |
 | <img src="docs/screenshots/details.png" width="240" alt="Player details" /> | <img src="docs/screenshots/favourites.png" width="240" alt="Favourites" /> | <img src="docs/screenshots/diary.png" width="240" alt="Diary" /> |
+
+| Login | Twist: note and photo on Details |
+| --- | --- |
+| <img src="docs/screenshots/login.png" width="240" alt="Login" /> | <img src="docs/screenshots/twist.png" width="240" alt="Diary entry with a photo on a team's Details screen" /> |
