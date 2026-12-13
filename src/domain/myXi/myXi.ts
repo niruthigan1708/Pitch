@@ -21,9 +21,15 @@ export interface MyXiState {
   /** In the order they were picked. */
   players: XiPlayer[];
   captainId: string | null;
+  /** Never the same player as the captain. */
+  viceCaptainId: string | null;
 }
 
-export const initialMyXiState: MyXiState = { players: [], captainId: null };
+export const initialMyXiState: MyXiState = {
+  players: [],
+  captainId: null,
+  viceCaptainId: null,
+};
 
 /**
  * Nationality from the "Nationality" fact, or else from the subtitle
@@ -109,6 +115,8 @@ export function removePlayer(state: MyXiState, playerId: string): MyXiState {
   return {
     players: state.players.filter(player => player.id !== playerId),
     captainId: state.captainId === playerId ? null : state.captainId,
+    viceCaptainId:
+      state.viceCaptainId === playerId ? null : state.viceCaptainId,
   };
 }
 
@@ -171,10 +179,14 @@ export function swapPlayer(
       player.id === outId ? incoming : player,
     ),
     captainId: state.captainId === outId ? null : state.captainId,
+    viceCaptainId: state.viceCaptainId === outId ? null : state.viceCaptainId,
   };
 }
 
-/** Only a player in the XI can be captain. Pass null to clear. */
+/**
+ * Only a player in the XI can be captain. Pass null to clear. Making the
+ * vice-captain captain clears the vice-captaincy.
+ */
 export function setCaptain(
   state: MyXiState,
   playerId: string | null,
@@ -182,7 +194,50 @@ export function setCaptain(
   if (playerId !== null && !isInXi(state, playerId)) {
     return state;
   }
-  return { ...state, captainId: playerId };
+  return {
+    ...state,
+    captainId: playerId,
+    viceCaptainId:
+      playerId !== null && state.viceCaptainId === playerId
+        ? null
+        : state.viceCaptainId,
+  };
+}
+
+/**
+ * Only a player in the XI can be vice-captain. Pass null to clear. Making
+ * the captain vice-captain clears the captaincy.
+ */
+export function setViceCaptain(
+  state: MyXiState,
+  playerId: string | null,
+): MyXiState {
+  if (playerId !== null && !isInXi(state, playerId)) {
+    return state;
+  }
+  return {
+    ...state,
+    viceCaptainId: playerId,
+    captainId:
+      playerId !== null && state.captainId === playerId
+        ? null
+        : state.captainId,
+  };
+}
+
+/** Plain-text team sheet for sharing, in batting order. */
+export function formatXiForShare(state: MyXiState): string {
+  const lines = state.players.map((player, index) => {
+    const mark =
+      player.id === state.captainId
+        ? ' (c)'
+        : player.id === state.viceCaptainId
+        ? ' (vc)'
+        : '';
+    const role = player.subtitle ? ` · ${player.subtitle}` : '';
+    return `${index + 1}. ${player.title}${mark}${role}`;
+  });
+  return ['My PITCH XI', '', ...lines, '', 'Picked on PITCH'].join('\n');
 }
 
 export interface XiSummary {
@@ -244,7 +299,7 @@ export function rehydrateMyXi(raw: unknown): MyXiState {
   if (typeof raw !== 'object' || raw === null) {
     return initialMyXiState;
   }
-  const { players, captainId } = raw as Record<string, unknown>;
+  const { players, captainId, viceCaptainId } = raw as Record<string, unknown>;
   let state = initialMyXiState;
   if (Array.isArray(players)) {
     for (const entry of players) {
@@ -254,5 +309,13 @@ export function rehydrateMyXi(raw: unknown): MyXiState {
       }
     }
   }
-  return nonEmptyString(captainId) ? setCaptain(state, captainId) : state;
+  // Vice-captain first, so a save where both point at one player keeps the
+  // captaincy (setCaptain clears a matching vice-captain).
+  if (nonEmptyString(viceCaptainId)) {
+    state = setViceCaptain(state, viceCaptainId);
+  }
+  if (nonEmptyString(captainId)) {
+    state = setCaptain(state, captainId);
+  }
+  return state;
 }

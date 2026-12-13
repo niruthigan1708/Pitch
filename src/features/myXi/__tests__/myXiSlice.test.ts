@@ -41,7 +41,11 @@ describe('myXi slice', () => {
     state = myXiReducer(state, xiCaptainSet('a'));
     expect(state.captainId).toBe('a');
     state = myXiReducer(state, xiPlayerRemoved('a'));
-    expect(state).toEqual({ players: [], captainId: null });
+    expect(state).toEqual({
+      players: [],
+      captainId: null,
+      viceCaptainId: null,
+    });
   });
 
   it('is remembered after a full restart', () => {

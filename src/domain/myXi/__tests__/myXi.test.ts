@@ -10,7 +10,9 @@ import {
   nationalityOf,
   rehydrateMyXi,
   removePlayer,
+  formatXiForShare,
   setCaptain,
+  setViceCaptain,
   summarizeXi,
   swapPlayer,
   toXiPlayer,
@@ -226,10 +228,12 @@ describe('restoring a saved XI', () => {
     const old = {
       players: [{ ...player('a', 'Sri Lanka'), overseas: true }],
       captainId: 'a',
+      viceCaptainId: null,
     };
     expect(rehydrateMyXi(old)).toEqual({
       players: [player('a', 'Sri Lanka')],
       captainId: 'a',
+      viceCaptainId: null,
     });
   });
 
@@ -246,5 +250,76 @@ describe('restoring a saved XI', () => {
     expect(xi.players).toHaveLength(XI_SIZE);
     expect(new Set(xi.players.map(p => p.id)).size).toBe(XI_SIZE);
     expect(xi.captainId).toBeNull();
+  });
+});
+
+describe('vice-captain', () => {
+  const xi = xiOf([player('a'), player('b'), player('c')]);
+
+  it('can only be a player in the XI', () => {
+    expect(setViceCaptain(xi, 'b').viceCaptainId).toBe('b');
+    expect(setViceCaptain(xi, 'zzz')).toBe(xi);
+    expect(setViceCaptain(setViceCaptain(xi, 'b'), null).viceCaptainId).toBe(
+      null,
+    );
+  });
+
+  it('is never the same player as the captain', () => {
+    const both = setViceCaptain(setCaptain(xi, 'a'), 'b');
+    expect(both).toMatchObject({ captainId: 'a', viceCaptainId: 'b' });
+    // Promoting the vice-captain clears the vice-captaincy.
+    expect(setCaptain(both, 'b')).toMatchObject({
+      captainId: 'b',
+      viceCaptainId: null,
+    });
+    // Making the captain vice-captain clears the captaincy.
+    expect(setViceCaptain(both, 'a')).toMatchObject({
+      captainId: null,
+      viceCaptainId: 'a',
+    });
+  });
+
+  it('is cleared when removed or swapped out, and kept on reorder', () => {
+    const vc = setViceCaptain(xi, 'b');
+    expect(removePlayer(vc, 'b').viceCaptainId).toBeNull();
+    expect(removePlayer(vc, 'a').viceCaptainId).toBe('b');
+    expect(swapPlayer(vc, 'b', player('new')).viceCaptainId).toBeNull();
+    expect(movePlayer(vc, 'b', 0).viceCaptainId).toBe('b');
+  });
+
+  it('is restored from a save, and loses to the captain on a clash', () => {
+    const saved = setViceCaptain(setCaptain(xi, 'a'), 'c');
+    expect(rehydrateMyXi(JSON.parse(JSON.stringify(saved)))).toEqual(saved);
+    const clash = { ...saved, viceCaptainId: 'a' };
+    expect(rehydrateMyXi(clash)).toMatchObject({
+      captainId: 'a',
+      viceCaptainId: null,
+    });
+    expect(
+      rehydrateMyXi({ ...saved, viceCaptainId: 'zzz' }).viceCaptainId,
+    ).toBe(null);
+  });
+});
+
+describe('sharing', () => {
+  it('lists the XI in order with captain and vice-captain marks', () => {
+    const xi = setViceCaptain(
+      setCaptain(
+        xiOf([player('a'), player('b', 'Sri Lanka'), player('c')]),
+        'b',
+      ),
+      'c',
+    );
+    expect(formatXiForShare(xi)).toBe(
+      [
+        'My PITCH XI',
+        '',
+        '1. Player a · Batsman · India',
+        '2. Player b (c) · Batsman · Sri Lanka',
+        '3. Player c (vc) · Batsman · India',
+        '',
+        'Picked on PITCH',
+      ].join('\n'),
+    );
   });
 });

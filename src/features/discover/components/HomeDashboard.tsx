@@ -72,6 +72,9 @@ export function HomeDashboard({
   const captain = xi.captainId
     ? xi.players.find(player => player.id === xi.captainId)
     : undefined;
+  const viceCaptain = xi.viceCaptainId
+    ? xi.players.find(player => player.id === xi.viceCaptainId)
+    : undefined;
 
   // Refreshes when the app returns to the foreground on a new day.
   const day = useLocalDay();
@@ -153,7 +156,9 @@ export function HomeDashboard({
               numberOfLines={1}
             >
               {captain
-                ? `Captain: ${captain.title}`
+                ? `Captain: ${captain.title}${
+                    viceCaptain ? ` · VC: ${viceCaptain.title}` : ''
+                  }`
                 : summary.count > 0
                 ? `${summary.countries} ${
                     summary.countries === 1 ? 'country' : 'countries'

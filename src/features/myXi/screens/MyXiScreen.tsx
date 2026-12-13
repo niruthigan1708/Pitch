@@ -1,9 +1,13 @@
-import React, { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useCallback, useLayoutEffect, useState } from 'react';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { playerRole, type PlayerRole } from '../../../domain/myXi/balance';
-import { XI_SIZE, type XiPlayer } from '../../../domain/myXi/myXi';
+import {
+  formatXiForShare,
+  XI_SIZE,
+  type XiPlayer,
+} from '../../../domain/myXi/myXi';
 import type { MyXiStackScreenProps } from '../../../navigation/types';
 import {
   ActionSheet,
@@ -30,6 +34,7 @@ import {
   xiCaptainSet,
   xiPlayerMoved,
   xiPlayerRemoved,
+  xiViceCaptainSet,
 } from '../myXiSlice';
 
 type Props = MyXiStackScreenProps<'MyXiList'>;
@@ -39,8 +44,10 @@ const NUMBER_SIZE = 28;
 
 /**
  * The user's XI in batting order. Drag a row by its grip to move it anywhere
- * in the order. Each row also has a ⋮ menu to make captain, move up or down
- * (for screen readers), swap for another player, view details or remove.
+ * in the order. Each row also has a ⋮ menu to make captain or vice-captain,
+ * move up or down (for screen readers), swap for another player, view
+ * details or remove.
+ * The header share button sends the team sheet as text.
  */
 export function MyXiScreen({ navigation }: Props) {
   const theme = useTheme();
@@ -51,6 +58,24 @@ export function MyXiScreen({ navigation }: Props) {
   const [menuFor, setMenuFor] = useState<XiPlayer | null>(null);
 
   const pickPlayers = () => navigation.navigate('MyXiPicker', {});
+
+  const hasPlayers = xi.players.length > 0;
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: hasPlayers
+        ? () => (
+            <ShareXiButton
+              onPress={() => {
+                // The share sheet reports its own errors; nothing to handle.
+                Share.share({ message: formatXiForShare(xi) }).catch(
+                  () => undefined,
+                );
+              }}
+            />
+          )
+        : undefined,
+    });
+  }, [navigation, hasPlayers, xi]);
   const moveTo = useCallback(
     (playerId: string, toIndex: number) =>
       dispatch(xiPlayerMoved({ playerId, toIndex })),
@@ -66,23 +91,31 @@ export function MyXiScreen({ navigation }: Props) {
         isLast={position === xi.players.length - 1}
         handle={handle}
         isCaptain={xi.captainId === item.id}
+        isViceCaptain={xi.viceCaptainId === item.id}
         onOpen={() =>
           navigation.navigate('Details', { id: item.id, kind: 'player' })
         }
         onMenu={() => setMenuFor(item)}
       />
     ),
-    [xi.captainId, xi.players.length, navigation],
+    [xi.captainId, xi.viceCaptainId, xi.players.length, navigation],
   );
 
   const menuActions = (player: XiPlayer): SheetAction[] => {
     const index = xi.players.findIndex(p => p.id === player.id);
     const isCaptain = xi.captainId === player.id;
+    const isViceCaptain = xi.viceCaptainId === player.id;
     return [
       {
         label: isCaptain ? 'Remove as captain' : 'Make captain',
         icon: 'award',
         onPress: () => dispatch(xiCaptainSet(isCaptain ? null : player.id)),
+      },
+      {
+        label: isViceCaptain ? 'Remove as vice-captain' : 'Make vice-captain',
+        icon: 'shield',
+        onPress: () =>
+          dispatch(xiViceCaptainSet(isViceCaptain ? null : player.id)),
       },
       {
         label: 'Move up',
@@ -300,9 +333,34 @@ interface XiRowProps {
   isFirst: boolean;
   isLast: boolean;
   isCaptain: boolean;
+  isViceCaptain: boolean;
   handle: DragHandle;
   onOpen: () => void;
   onMenu: () => void;
+}
+
+/** Header button that opens the system share sheet with the team sheet. */
+function ShareXiButton({ onPress }: { onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Share my XI"
+      onPress={onPress}
+      hitSlop={theme.spacing.xs}
+      style={({ pressed }) => [
+        styles.menuButton,
+        {
+          minWidth: theme.minTouchTarget,
+          minHeight: theme.minTouchTarget,
+          marginRight: -theme.spacing.sm,
+          opacity: pressed ? 0.6 : 1,
+        },
+      ]}
+    >
+      <AppIcon name="share-2" color={theme.colors.textPrimary} />
+    </Pressable>
+  );
 }
 
 function XiRow({
@@ -311,6 +369,7 @@ function XiRow({
   isFirst,
   isLast,
   isCaptain,
+  isViceCaptain,
   handle,
   onOpen,
   onMenu,
@@ -359,7 +418,7 @@ function XiRow({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${number}. ${player.title}${
-          isCaptain ? ', captain' : ''
+          isCaptain ? ', captain' : isViceCaptain ? ', vice-captain' : ''
         }`}
         accessibilityHint="Opens player details"
         onPress={onOpen}
@@ -431,6 +490,27 @@ function XiRow({
                   style={styles.captainText}
                 >
                   C
+                </AppText>
+              </View>
+            ) : null}
+            {isViceCaptain ? (
+              <View
+                style={[
+                  styles.captainBadge,
+                  {
+                    backgroundColor: theme.colors.primarySoft,
+                    borderRadius: theme.radius.pill,
+                    paddingHorizontal: theme.spacing.xs + 2,
+                  },
+                ]}
+              >
+                <AppIcon name="shield" size={11} color={theme.colors.primary} />
+                <AppText
+                  variant="overline"
+                  color={theme.colors.primary}
+                  style={styles.captainText}
+                >
+                  VC
                 </AppText>
               </View>
             ) : null}

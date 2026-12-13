@@ -11,6 +11,7 @@ import {
   movePlayer,
   removePlayer,
   setCaptain,
+  setViceCaptain,
   summarizeXi,
   swapPlayer,
   type MyXiState,
@@ -42,6 +43,9 @@ const myXiSlice = createSlice({
     /** null clears the captain. */
     xiCaptainSet: (state, action: PayloadAction<string | null>) =>
       setCaptain(state, action.payload),
+    /** null clears the vice-captain. */
+    xiViceCaptainSet: (state, action: PayloadAction<string | null>) =>
+      setViceCaptain(state, action.payload),
   },
 });
 
@@ -51,6 +55,7 @@ export const {
   xiPlayerMoved,
   xiPlayerSwapped,
   xiCaptainSet,
+  xiViceCaptainSet,
 } = myXiSlice.actions;
 export const myXiReducer = myXiSlice.reducer;
 
