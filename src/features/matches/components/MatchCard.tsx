@@ -134,7 +134,7 @@ function TeamLine({
           resizeMode="contain"
         />
       </View>
-      <AppText variant="subtitle" style={styles.code}>
+      <AppText variant="subtitle" numberOfLines={1} style={styles.code}>
         {team ? teamShortCode(team) : initialsCode(name)}
       </AppText>
       <AppText
@@ -162,7 +162,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  code: { width: 48 },
+  // minWidth, not width: the code must never wrap at large text sizes.
+  code: { minWidth: 48 },
   bold: { fontWeight: '700' },
   flex: { flex: 1 },
 });

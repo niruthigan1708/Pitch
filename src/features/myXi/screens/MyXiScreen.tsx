@@ -96,9 +96,10 @@ export function MyXiScreen({ navigation }: Props) {
           navigation.navigate('Details', { id: item.id, kind: 'player' })
         }
         onMenu={() => setMenuFor(item)}
+        onMove={toIndex => moveTo(item.id, toIndex)}
       />
     ),
-    [xi.captainId, xi.viceCaptainId, xi.players.length, navigation],
+    [xi.captainId, xi.viceCaptainId, xi.players.length, navigation, moveTo],
   );
 
   const menuActions = (player: XiPlayer): SheetAction[] => {
@@ -337,6 +338,8 @@ interface XiRowProps {
   handle: DragHandle;
   onOpen: () => void;
   onMenu: () => void;
+  /** Moves this row to a new index (screen-reader actions). */
+  onMove: (toIndex: number) => void;
 }
 
 /** Header button that opens the system share sheet with the team sheet. */
@@ -373,6 +376,7 @@ function XiRow({
   handle,
   onOpen,
   onMenu,
+  onMove,
 }: XiRowProps) {
   const theme = useTheme();
   const tag = roleTag(player.subtitle);
@@ -421,6 +425,20 @@ function XiRow({
           isCaptain ? ', captain' : isViceCaptain ? ', vice-captain' : ''
         }`}
         accessibilityHint="Opens player details"
+        accessibilityActions={[
+          ...(isFirst ? [] : [{ name: 'moveUp', label: 'Move up' }]),
+          ...(isLast ? [] : [{ name: 'moveDown', label: 'Move down' }]),
+          { name: 'options', label: 'Options' },
+        ]}
+        onAccessibilityAction={event => {
+          if (event.nativeEvent.actionName === 'moveUp') {
+            onMove(number - 2);
+          } else if (event.nativeEvent.actionName === 'moveDown') {
+            onMove(number);
+          } else if (event.nativeEvent.actionName === 'options') {
+            onMenu();
+          }
+        }}
         onPress={onOpen}
         style={({ pressed }) => [
           styles.rowBody,
@@ -587,6 +605,8 @@ const styles = StyleSheet.create({
   progressFill: { height: '100%' },
   sectionBar: {
     flexDirection: 'row',
+    // Wraps the hint onto its own line at large text sizes.
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 4,

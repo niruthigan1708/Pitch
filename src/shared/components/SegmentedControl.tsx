@@ -1,5 +1,11 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { cardSurface } from '../../theme/surfaces';
 import { useTheme } from '../../theme/ThemeProvider';
 import { AppIcon, type FeatherIconName } from './AppIcon';
@@ -20,6 +26,9 @@ interface SegmentedControlProps<T extends string> {
   variant?: 'track' | 'pills';
 }
 
+/** System text scale from which the track layout switches to pills. */
+const LARGE_TEXT_SCALE = 1.3;
+
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -28,8 +37,12 @@ export function SegmentedControl<T extends string>({
   variant = 'track',
 }: SegmentedControlProps<T>) {
   const theme = useTheme();
+  // At large text sizes the fixed-width track truncates labels, so use the
+  // scrollable pills instead.
+  const { fontScale } = useWindowDimensions();
+  const showPills = variant === 'pills' || fontScale >= LARGE_TEXT_SCALE;
 
-  if (variant === 'pills') {
+  if (showPills) {
     return (
       <ScrollView
         horizontal
