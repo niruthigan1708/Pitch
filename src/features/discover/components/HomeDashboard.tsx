@@ -33,6 +33,7 @@ interface HomeDashboardProps {
   onOpenTeams: () => void;
   onOpenDiary: () => void;
   onOpenMatches: () => void;
+  onOpenMatch: (id: string) => void;
 }
 
 const SPOTLIGHT_POOL: readonly CatalogItem[] = [
@@ -51,6 +52,7 @@ export function HomeDashboard({
   onOpenTeams,
   onOpenDiary,
   onOpenMatches,
+  onOpenMatch,
 }: HomeDashboardProps) {
   const theme = useTheme();
   const xi = useAppSelector(selectMyXi);
@@ -326,7 +328,11 @@ export function HomeDashboard({
               </AppText>
             </Pressable>
           </View>
-          <MatchCard match={headlineMatch} teamsById={teamsById} />
+          <MatchCard
+            match={headlineMatch}
+            teamsById={teamsById}
+            onPress={() => onOpenMatch(headlineMatch.id)}
+          />
         </View>
       ) : null}
 

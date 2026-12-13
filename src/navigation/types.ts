@@ -26,6 +26,8 @@ export type HomeStackParamList = {
   DiaryList: undefined;
   /** IPL fixtures and results. */
   Matches: undefined;
+  /** One fixture or result, by TheSportsDB event ID. */
+  MatchDetails: { id: string };
 };
 
 /** Favourites has its own Details, so Back returns to the Favourites list. */

@@ -1,9 +1,13 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { formatDay } from '../../../domain/diary/diaryDate';
 import { initialsCode, teamShortCode } from '../../../domain/catalog/teamCode';
 import type { CatalogItem } from '../../../domain/item';
-import { hasScore, type Match } from '../../../domain/matches/matches';
+import {
+  hasScore,
+  matchStage,
+  type Match,
+} from '../../../domain/matches/matches';
 import { AppIcon } from '../../../shared/components/AppIcon';
 import { AppText } from '../../../shared/components/AppText';
 import { RemoteImage } from '../../../shared/components/RemoteImage';
@@ -34,15 +38,18 @@ interface MatchCardProps {
   match: Match;
   /** Team records by ID, for badges and short codes. */
   teamsById: ReadonlyMap<string, CatalogItem>;
+  /** Opens the match details; without it the card is not tappable. */
+  onPress?: () => void;
 }
 
 /** One fixture or result: both teams with badges, scores and the venue. */
-export function MatchCard({ match, teamsById }: MatchCardProps) {
+export function MatchCard({ match, teamsById, onPress }: MatchCardProps) {
   const theme = useTheme();
   const home = match.homeTeamId ? teamsById.get(match.homeTeamId) : undefined;
   const away = match.awayTeamId ? teamsById.get(match.awayTeamId) : undefined;
   const played = hasScore(match);
-  const when = matchWhen(match);
+  const stage = matchStage(match.round);
+  const when = stage ? `${stage} · ${matchWhen(match)}` : matchWhen(match);
   const scoreText = played
     ? `${match.homeTeam} ${match.homeScore ?? '-'}, ${match.awayTeam} ${
         match.awayScore ?? '-'
@@ -50,14 +57,22 @@ export function MatchCard({ match, teamsById }: MatchCardProps) {
     : `${match.homeTeam} versus ${match.awayTeam}`;
 
   return (
-    <View
+    <Pressable
       accessible
+      accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={[scoreText, when, match.venue, match.result]
         .filter(Boolean)
         .join('. ')}
-      style={[
+      accessibilityHint={onPress ? 'Opens match details' : undefined}
+      disabled={!onPress}
+      onPress={onPress}
+      style={({ pressed }) => [
         cardSurface(theme),
-        { padding: theme.spacing.md, gap: theme.spacing.sm },
+        {
+          padding: theme.spacing.md,
+          gap: theme.spacing.sm,
+          opacity: pressed ? 0.85 : 1,
+        },
       ]}
     >
       <View style={[styles.row, { gap: theme.spacing.xs }]}>
@@ -69,10 +84,17 @@ export function MatchCard({ match, teamsById }: MatchCardProps) {
         <AppText
           variant="caption"
           color={theme.colors.primary}
-          style={styles.bold}
+          style={[styles.bold, styles.flex]}
         >
           {when}
         </AppText>
+        {onPress ? (
+          <AppIcon
+            name="chevron-right"
+            size={theme.iconSize.sm}
+            color={theme.colors.textMuted}
+          />
+        ) : null}
       </View>
       <TeamLine
         name={match.homeTeam}
@@ -102,7 +124,7 @@ export function MatchCard({ match, teamsById }: MatchCardProps) {
           </AppText>
         </View>
       ) : null}
-    </View>
+    </Pressable>
   );
 }
 

@@ -5,6 +5,7 @@ import { DiaryListScreen } from '../features/diary/screens/DiaryListScreen';
 import { DetailsScreen } from '../features/discover/screens/DetailsScreen';
 import { HomeListScreen } from '../features/discover/screens/HomeListScreen';
 import { KIND_META } from '../features/discover/kindMeta';
+import { MatchDetailsScreen } from '../features/matches/screens/MatchDetailsScreen';
 import { MatchesScreen } from '../features/matches/screens/MatchesScreen';
 import {
   stackScreenOptions,
@@ -35,6 +36,11 @@ export function HomeStack() {
         name="Matches"
         component={MatchesScreen}
         options={{ title: 'Matches' }}
+      />
+      <Stack.Screen
+        name="MatchDetails"
+        component={MatchDetailsScreen}
+        options={{ title: 'Match' }}
       />
       <Stack.Screen
         name="DiaryList"

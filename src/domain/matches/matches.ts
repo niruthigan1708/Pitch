@@ -25,6 +25,17 @@ export interface Match {
   result?: string;
   venue?: string;
   season?: string;
+  /** Venue ID, for the ground's Details screen (single-match lookup only). */
+  venueId?: string;
+  city?: string;
+  /** e.g. "Night Match" (single-match lookup only). */
+  description?: string;
+  /** TheSportsDB round: the match number, or a stage code such as 200. */
+  round?: string;
+  /** e.g. "FT" for finished. */
+  status?: string;
+  /** Match artwork. */
+  thumbUrl?: string;
 }
 
 /** The raw event fields this app reads (everything is optional). */
@@ -41,6 +52,12 @@ export interface RawEvent {
   strResult?: unknown;
   strVenue?: unknown;
   strSeason?: unknown;
+  idVenue?: unknown;
+  strCity?: unknown;
+  strDescriptionEN?: unknown;
+  intRound?: unknown;
+  strStatus?: unknown;
+  strThumb?: unknown;
 }
 
 function text(value: unknown): string | undefined {
@@ -52,6 +69,12 @@ function text(value: unknown): string | undefined {
   }
   const trimmed = value.trim();
   return trimmed && trimmed.toLowerCase() !== 'null' ? trimmed : undefined;
+}
+
+/** Only https image URLs are used. */
+function httpsUrl(value: unknown): string | undefined {
+  const url = text(value);
+  return url?.startsWith('https://') ? url : undefined;
 }
 
 /** "14:00:00" → "14:00"; anything else (including "00:00:00") → undefined. */
@@ -86,6 +109,12 @@ export function mapEvent(raw: unknown): Match | null {
     result: text(event.strResult),
     venue: text(event.strVenue),
     season: text(event.strSeason),
+    venueId: text(event.idVenue),
+    city: text(event.strCity),
+    description: text(event.strDescriptionEN),
+    round: text(event.intRound),
+    status: text(event.strStatus),
+    thumbUrl: httpsUrl(event.strThumb),
   };
   const match: Match = { id, date, homeTeam, awayTeam };
   for (const [key, value] of Object.entries(optional)) {
@@ -150,4 +179,51 @@ export function seasonToShow(latest: readonly Match[], today: IsoDay): string {
     .filter((s): s is string => !!s)
     .sort((a, b) => b.localeCompare(a));
   return seasons[0] ?? today.slice(0, 4);
+}
+
+/**
+ * A readable stage for TheSportsDB's round number: league matches are
+ * numbered (1, 2, …); playoffs use codes, 200 being the final.
+ */
+export function matchStage(round: string | undefined): string | undefined {
+  const n = Number(round);
+  if (!round || !Number.isInteger(n) || n <= 0) {
+    return undefined;
+  }
+  if (n === 200) {
+    return 'Final';
+  }
+  if (n === 150) {
+    return 'Semi-final';
+  }
+  if (n === 125) {
+    return 'Quarter-final';
+  }
+  if (n > 150 && n < 200) {
+    return 'Playoff';
+  }
+  return n < 100 ? `Match ${n}` : undefined;
+}
+
+/** The list's match with any fields the single-match lookup adds. */
+export function withDetails(
+  base: Match,
+  detail: Match | null | undefined,
+): Match {
+  if (!detail || detail.id !== base.id) {
+    return base;
+  }
+  return { ...base, ...detail };
+}
+
+/** "FT" → "Finished"; other codes are shown as they are. */
+export function statusLabel(status: string | undefined): string | undefined {
+  if (!status) {
+    return undefined;
+  }
+  return status === 'FT'
+    ? 'Finished'
+    : status === 'NS'
+    ? 'Not started'
+    : status;
 }

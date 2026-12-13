@@ -7,6 +7,7 @@ import {
   isFallbackOrigin,
 } from '../../../domain/catalog/fallback';
 import type { Match } from '../../../domain/matches/matches';
+import type { HomeStackScreenProps } from '../../../navigation/types';
 import { AppText } from '../../../shared/components/AppText';
 import { Notice } from '../../../shared/components/Notice';
 import { StatusView } from '../../../shared/components/StatusView';
@@ -20,7 +21,7 @@ const DATA_NOTE =
   'TheSportsDB free data covers upcoming fixtures during the season, the latest result and the first matches of the season, so this is not the full schedule.';
 
 /** IPL fixtures (soonest first) and results (latest first). */
-export function MatchesScreen() {
+export function MatchesScreen({ navigation }: HomeStackScreenProps<'Matches'>) {
   const theme = useTheme();
   const { upcoming, results, teamsById, query } = useMatches();
 
@@ -99,7 +100,11 @@ export function MatchesScreen() {
           </AppText>
         )}
         renderItem={({ item }) => (
-          <MatchCard match={item} teamsById={teamsById} />
+          <MatchCard
+            match={item}
+            teamsById={teamsById}
+            onPress={() => navigation.navigate('MatchDetails', { id: item.id })}
+          />
         )}
         ListFooterComponent={
           <View style={{ paddingTop: theme.spacing.md }}>

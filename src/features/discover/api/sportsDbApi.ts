@@ -88,6 +88,12 @@ export interface MatchesResult {
   reason?: FallbackReason;
 }
 
+export interface MatchDetailResult {
+  match: Match;
+  origin: DataOrigin;
+  reason?: FallbackReason;
+}
+
 export interface CatalogDetailResult {
   item: CatalogItem;
   origin: DataOrigin;
@@ -241,6 +247,27 @@ function resolveMatches(callApi: CallApi): Promise<ResolveResult<Match[]>> {
   });
 }
 
+/** One match with venue, city and description, which the lists leave out. */
+function resolveMatchDetail(
+  callApi: CallApi,
+  id: string,
+): Promise<ResolveResult<Match | null>> {
+  const key = cacheKeys.matchDetail(id);
+  return resolveWithFallback<Match | null>({
+    now: Date.now(),
+    maxAgeMs: CACHE_MAX_AGE_MS,
+    readCache: () => catalogCache.read(key),
+    writeCache: entry => catalogCache.write(key, entry),
+    fetchRemote: () =>
+      fetchMapped(
+        callApi,
+        `/lookupevent.php?id=${encodeURIComponent(id)}`,
+        raw => mapEvents(field<unknown>(raw, 'events'))[0] ?? null,
+      ),
+    isUsable: match => match !== null && match.id === id,
+  });
+}
+
 const DETAIL_LOOKUPS: Record<
   ItemKind,
   { path: (id: string) => string; map: (raw: unknown) => CatalogItem | null }
@@ -310,6 +337,19 @@ export const sportsDbApi = createApi({
   baseQuery: gatedBaseQuery,
   keepUnusedDataFor: DAY_SECONDS,
   endpoints: build => ({
+    /** One match by ID, with the fields the lists leave out. */
+    getMatchDetails: build.query<MatchDetailResult, string>({
+      queryFn: async (id, _api, _extra, callApi) => {
+        const result = await resolveMatchDetail(callApi, id);
+        if (result.ok && result.value.data) {
+          return {
+            data: { match: result.value.data, ...originOf(result.value) },
+          };
+        }
+        return failure(result.ok ? 'bad-response' : result.reason);
+      },
+    }),
+
     /** IPL fixtures and results (partial with the free key). */
     getMatches: build.query<MatchesResult, void>({
       queryFn: async (_arg, _api, _extra, callApi) => {
@@ -453,6 +493,7 @@ export function reasonFromError(error: unknown): FallbackReason | undefined {
 export const {
   useGetTeamsQuery,
   useGetMatchesQuery,
+  useGetMatchDetailsQuery,
   useGetPlayersPageInfiniteQuery,
   useGetGroundsPageInfiniteQuery,
   useGetTeamSquadQuery,

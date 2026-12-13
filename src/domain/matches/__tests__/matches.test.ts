@@ -1,5 +1,8 @@
 import {
   hasScore,
+  matchStage,
+  statusLabel,
+  withDetails,
   mapEvent,
   mapEvents,
   mergeMatches,
@@ -131,5 +134,62 @@ describe('seasonToShow', () => {
 
   it('falls back to this year', () => {
     expect(seasonToShow([], '2026-12-13')).toBe('2026');
+  });
+});
+
+describe('match details', () => {
+  it('maps the extra single-match fields', () => {
+    expect(
+      mapEvent({
+        ...finalEvent,
+        idVenue: '21085',
+        strCity: 'Ahmedabad',
+        strDescriptionEN: 'Night Match',
+        intRound: '200',
+        strStatus: 'FT',
+        strThumb: 'https://r2.thesportsdb.com/thumb.jpg',
+      }),
+    ).toMatchObject({
+      venueId: '21085',
+      city: 'Ahmedabad',
+      description: 'Night Match',
+      round: '200',
+      status: 'FT',
+      thumbUrl: 'https://r2.thesportsdb.com/thumb.jpg',
+    });
+  });
+
+  it('ignores non-https artwork', () => {
+    expect(
+      mapEvent({ ...finalEvent, strThumb: 'http://x/thumb.jpg' }),
+    ).not.toHaveProperty('thumbUrl');
+  });
+
+  it('names stages', () => {
+    expect(matchStage('1')).toBe('Match 1');
+    expect(matchStage('74')).toBe('Match 74');
+    expect(matchStage('200')).toBe('Final');
+    expect(matchStage('150')).toBe('Semi-final');
+    expect(matchStage('125')).toBe('Quarter-final');
+    expect(matchStage('170')).toBe('Playoff');
+    expect(matchStage('500')).toBeUndefined();
+    expect(matchStage('0')).toBeUndefined();
+    expect(matchStage('abc')).toBeUndefined();
+    expect(matchStage(undefined)).toBeUndefined();
+  });
+
+  it('adds lookup fields to the list match, only for the same ID', () => {
+    const base = match('1', '2026-05-31', { homeScore: '156' });
+    const detail = match('1', '2026-05-31', { homeScore: '156', city: 'X' });
+    expect(withDetails(base, detail)).toMatchObject({ city: 'X' });
+    expect(withDetails(base, { ...detail, id: '2' })).toBe(base);
+    expect(withDetails(base, null)).toBe(base);
+  });
+
+  it('labels statuses', () => {
+    expect(statusLabel('FT')).toBe('Finished');
+    expect(statusLabel('NS')).toBe('Not started');
+    expect(statusLabel('Postponed')).toBe('Postponed');
+    expect(statusLabel(undefined)).toBeUndefined();
   });
 });

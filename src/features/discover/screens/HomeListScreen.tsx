@@ -96,6 +96,11 @@ export function HomeListScreen({ navigation }: Props) {
     [navigation],
   );
 
+  const openMatch = useCallback(
+    (id: string) => navigation.navigate('MatchDetails', { id }),
+    [navigation],
+  );
+
   const openDiary = useCallback(
     () => navigation.navigate('DiaryList'),
     [navigation],
@@ -225,6 +230,7 @@ export function HomeListScreen({ navigation }: Props) {
           onOpenTeams={openTeams}
           onOpenDiary={openDiary}
           onOpenMatches={openMatches}
+          onOpenMatch={openMatch}
         />
       ) : segment === 'overview' || segment === 'player' ? (
         <PlayersList
