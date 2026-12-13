@@ -2,6 +2,7 @@
  * Source order for catalog data. Pure: storage, network and clock are injected.
  *
  *   1. Fresh cache (saved from the API less than maxAge ago) → no network call.
+ *      Skipped when the user asks to refresh.
  *   2. API.
  *   3. If the API fails: the last cached API data, however old.
  *   4. If there is no cache: bundled seed data.
@@ -46,6 +47,8 @@ export interface ResolveOptions<T> {
   fallback?: () => T | null | undefined;
   /** Data that fails this check (e.g. an empty list) counts as a bad response. */
   isUsable?: (data: T) => boolean;
+  /** Pull to refresh: go to the API even when the cache is fresh. */
+  skipFreshCache?: boolean;
 }
 
 export function isFresh(
@@ -63,6 +66,7 @@ export async function resolveWithFallback<T>(
   const cached = options.readCache();
 
   if (
+    !options.skipFreshCache &&
     cached &&
     usable(cached.data) &&
     isFresh(cached, options.now, options.maxAgeMs)

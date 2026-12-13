@@ -86,6 +86,8 @@ export interface MatchesResult {
   matches: Match[];
   origin: DataOrigin;
   reason?: FallbackReason;
+  /** When the list was last fetched from the API (epoch ms), if known. */
+  updatedAt?: number;
 }
 
 export interface MatchDetailResult {
@@ -205,11 +207,15 @@ function resolveSquad(
  * Next fixtures and the latest result, plus the season they belong to. The
  * free key returns only part of each list (see domain/matches).
  */
-function resolveMatches(callApi: CallApi): Promise<ResolveResult<Match[]>> {
+function resolveMatches(
+  callApi: CallApi,
+  refresh = false,
+): Promise<ResolveResult<Match[]>> {
   const events = (raw: unknown) => mapEvents(field<unknown>(raw, 'events'));
   return resolveWithFallback<Match[]>({
     now: Date.now(),
     maxAgeMs: MATCHES_MAX_AGE_MS,
+    skipFreshCache: refresh,
     readCache: () => catalogCache.read(cacheKeys.matches),
     writeCache: entry => catalogCache.write(cacheKeys.matches, entry),
     fetchRemote: async () => {
@@ -251,11 +257,13 @@ function resolveMatches(callApi: CallApi): Promise<ResolveResult<Match[]>> {
 function resolveMatchDetail(
   callApi: CallApi,
   id: string,
+  refresh = false,
 ): Promise<ResolveResult<Match | null>> {
   const key = cacheKeys.matchDetail(id);
   return resolveWithFallback<Match | null>({
     now: Date.now(),
     maxAgeMs: CACHE_MAX_AGE_MS,
+    skipFreshCache: refresh,
     readCache: () => catalogCache.read(key),
     writeCache: entry => catalogCache.write(key, entry),
     fetchRemote: () =>
@@ -292,12 +300,14 @@ function resolveDetail(
   kind: ItemKind,
   id: string,
   favourites?: FavouritesState,
+  refresh = false,
 ): Promise<ResolveResult<CatalogItem | null>> {
   const key = cacheKeys.detail(kind, id);
   const lookup = DETAIL_LOOKUPS[kind];
   return resolveItemDetail({
     now: Date.now(),
     maxAgeMs: CACHE_MAX_AGE_MS,
+    skipFreshCache: refresh,
     readCache: () => catalogCache.read(key),
     writeCache: entry => catalogCache.write(key, entry),
     fetchRemote: async () => {
@@ -339,8 +349,8 @@ export const sportsDbApi = createApi({
   endpoints: build => ({
     /** One match by ID, with the fields the lists leave out. */
     getMatchDetails: build.query<MatchDetailResult, string>({
-      queryFn: async (id, _api, _extra, callApi) => {
-        const result = await resolveMatchDetail(callApi, id);
+      queryFn: async (id, api, _extra, callApi) => {
+        const result = await resolveMatchDetail(callApi, id, api.forced);
         if (result.ok && result.value.data) {
           return {
             data: { match: result.value.data, ...originOf(result.value) },
@@ -352,11 +362,18 @@ export const sportsDbApi = createApi({
 
     /** IPL fixtures and results (partial with the free key). */
     getMatches: build.query<MatchesResult, void>({
-      queryFn: async (_arg, _api, _extra, callApi) => {
-        const result = await resolveMatches(callApi);
+      queryFn: async (_arg, api, _extra, callApi) => {
+        const result = await resolveMatches(callApi, api.forced);
         return result.ok
           ? {
-              data: { matches: result.value.data, ...originOf(result.value) },
+              data: {
+                matches: result.value.data,
+                ...originOf(result.value),
+                updatedAt:
+                  result.value.origin === 'network'
+                    ? Date.now()
+                    : result.value.savedAt,
+              },
             }
           : failure(result.reason);
       },
@@ -463,6 +480,7 @@ export const sportsDbApi = createApi({
           kind,
           id,
           state.favourites,
+          api.forced,
         );
         if (result.ok && result.value.data) {
           return {

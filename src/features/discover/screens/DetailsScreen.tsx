@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch } from '../../../app/hooks';
 import {
@@ -17,13 +17,19 @@ import {
 } from '../../../shared/components/RemoteImage';
 import { DetailsSkeleton } from '../../../shared/components/Skeleton';
 import { StatusView } from '../../../shared/components/StatusView';
+import { usePullToRefresh } from '../../../shared/hooks/usePullToRefresh';
 import { cardSurface } from '../../../theme/surfaces';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { DiarySection } from '../../diary/components/DiarySection';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
+import { TeamFormSection } from '../../matches/components/TeamFormSection';
 import { refreshFavourite } from '../../favourites/favouritesSlice';
 import { MyXiButton } from '../../myXi/components/MyXiButton';
-import { reasonFromError, useGetItemDetailsQuery } from '../api/sportsDbApi';
+import {
+  reasonFromError,
+  useGetItemDetailsQuery,
+  useGetMatchesQuery,
+} from '../api/sportsDbApi';
 import { KIND_META } from '../kindMeta';
 
 /** TheSportsDB team banners are 1000×185. */
@@ -47,6 +53,14 @@ export function DetailsScreen({ route }: DetailsScreenProps) {
   const meta = KIND_META[kind];
   const query = useGetItemDetailsQuery({ id, kind });
   const { data, error, isError, isFetching, refetch } = query;
+  // A team page also shows the team's form, so a pull refreshes the matches.
+  const matches = useGetMatchesQuery(undefined, { skip: kind !== 'team' });
+  const refresh = usePullToRefresh(() =>
+    Promise.all([
+      refetch(),
+      kind === 'team' ? matches.refetch() : Promise.resolve(),
+    ]),
+  );
 
   // Keep a saved favourite's title and image up to date with fresh data.
   const item = data?.item;
@@ -89,6 +103,7 @@ export function DetailsScreen({ route }: DetailsScreenProps) {
       style={[styles.root, { backgroundColor: theme.colors.background }]}
     >
       <ScrollView
+        refreshControl={<RefreshControl {...refresh} />}
         contentContainerStyle={[
           styles.content,
           { padding: theme.spacing.lg, gap: theme.spacing.lg },
@@ -169,6 +184,10 @@ export function DetailsScreen({ route }: DetailsScreenProps) {
             </AppText>
             <FactsCard facts={data.item.facts} />
           </View>
+        ) : null}
+
+        {data.item.kind === 'team' ? (
+          <TeamFormSection teamId={data.item.id} />
         ) : null}
 
         <DiarySection item={data.item} />

@@ -40,10 +40,14 @@ import {
   takePhoto,
 } from '../services/photoPicker';
 import { photoUri } from '../services/photoStorage';
-import { toIsoDay, type IsoDay } from '../../../domain/diary/diaryDate';
+import {
+  clampToToday,
+  toIsoDay,
+  type IsoDay,
+} from '../../../domain/diary/diaryDate';
 import { DatePickerField } from '../../../shared/components/DatePickerField';
 
-/** Shared by the Home and Favourites stacks: only { id, kind, entryId? }. */
+/** Shared by the Home, Favourites and My XI stacks: only { id, kind, entryId?, draft? }. */
 interface DiaryEntryScreenProps {
   route: { params: DiaryEntryParams };
   navigation: { goBack: () => void };
@@ -52,7 +56,7 @@ interface DiaryEntryScreenProps {
 type CameraIssue = Exclude<CameraPermission, 'granted'>;
 
 export function DiaryEntryScreen({ route, navigation }: DiaryEntryScreenProps) {
-  const { id, kind, entryId } = route.params;
+  const { id, kind, entryId, draft } = route.params;
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const favourite = useAppSelector(state =>
@@ -67,7 +71,10 @@ export function DiaryEntryScreen({ route, navigation }: DiaryEntryScreenProps) {
   const [busy, setBusy] = useState(false);
   // Today is fixed when the screen opens; entries cannot be dated later.
   const [today] = useState(() => toIsoDay(Date.now()));
-  const [date, setDate] = useState<IsoDay>(entry?.date ?? today);
+  // A new entry can start from a draft (e.g. a match), never dated later than today.
+  const [date, setDate] = useState<IsoDay>(
+    () => entry?.date ?? (draft ? clampToToday(draft.date, Date.now()) : today),
+  );
 
   const {
     control,
@@ -75,7 +82,7 @@ export function DiaryEntryScreen({ route, navigation }: DiaryEntryScreenProps) {
     formState: { errors },
   } = useForm<DiaryEntryValues>({
     resolver: zodResolver(diaryEntrySchema),
-    defaultValues: { text: entry?.text ?? '' },
+    defaultValues: { text: entry?.text ?? draft?.text ?? '' },
   });
 
   if (!favourite) {

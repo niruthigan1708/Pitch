@@ -4,6 +4,7 @@ import type {
   NavigatorScreenParams,
 } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { IsoDay } from '../domain/diary/diaryDate';
 import type { ItemKind } from '../domain/item';
 
 export type AuthStackParamList = {
@@ -15,8 +16,19 @@ export type AuthStackParamList = {
 /** Details only ever receives the ID and kind; it loads its own data. */
 export type DetailsParams = { id: string; kind: ItemKind };
 
-/** Add (no entryId) or edit a diary entry about one favourite. */
-export type DiaryEntryParams = { id: string; kind: ItemKind; entryId?: string };
+/**
+ * Add (no entryId) or edit a diary entry about one favourite. A new entry can
+ * start from a draft, e.g. a match summary.
+ */
+export type DiaryEntryParams = {
+  id: string;
+  kind: ItemKind;
+  entryId?: string;
+  draft?: { text: string; date: IsoDay };
+};
+
+/** One fixture or result, by TheSportsDB event ID. */
+export type MatchDetailsParams = { id: string };
 
 export type HomeStackParamList = {
   HomeList: undefined;
@@ -26,8 +38,7 @@ export type HomeStackParamList = {
   DiaryList: undefined;
   /** IPL fixtures and results. */
   Matches: undefined;
-  /** One fixture or result, by TheSportsDB event ID. */
-  MatchDetails: { id: string };
+  MatchDetails: MatchDetailsParams;
 };
 
 /** Favourites has its own Details, so Back returns to the Favourites list. */
@@ -35,6 +46,7 @@ export type FavouritesStackParamList = {
   FavouritesList: undefined;
   Details: DetailsParams;
   DiaryEntry: DiaryEntryParams;
+  MatchDetails: MatchDetailsParams;
 };
 
 /** My XI has its own Details, so Back returns to the XI. */
@@ -44,6 +56,7 @@ export type MyXiStackParamList = {
   MyXiPicker: { swapOutId?: string } | undefined;
   Details: DetailsParams;
   DiaryEntry: DiaryEntryParams;
+  MatchDetails: MatchDetailsParams;
 };
 
 export type MainTabParamList = {

@@ -12,6 +12,7 @@ const NOW = 100 * HOUR;
 
 function setup(options: {
   cache?: CacheEntry<string[]> | null;
+  skipFreshCache?: boolean;
   remote?: RemoteResult<string[]> | Error;
   seed?: string[] | null;
 }) {
@@ -30,6 +31,7 @@ function setup(options: {
     fetchRemote,
     fallback: () => options.seed ?? null,
     isUsable: data => data.length > 0,
+    skipFreshCache: options.skipFreshCache,
   });
   return { promise, writes, fetchRemote };
 }
@@ -44,6 +46,36 @@ describe('resolveWithFallback (API → cache → seed)', () => {
       value: { data: ['cached'], origin: 'cache', savedAt: NOW - HOUR },
     });
     expect(fetchRemote).not.toHaveBeenCalled();
+  });
+
+  it('calls the API despite a fresh cache when refreshing', async () => {
+    const { promise, fetchRemote, writes } = setup({
+      cache: { savedAt: NOW - HOUR, data: ['cached'] },
+      skipFreshCache: true,
+    });
+    expect(await promise).toEqual({
+      ok: true,
+      value: { data: ['live'], origin: 'network' },
+    });
+    expect(fetchRemote).toHaveBeenCalledTimes(1);
+    expect(writes).toEqual([{ savedAt: NOW, data: ['live'] }]);
+  });
+
+  it('keeps the fresh cache when a refresh fails', async () => {
+    const { promise } = setup({
+      cache: { savedAt: NOW - HOUR, data: ['cached'] },
+      remote: { ok: false, reason: 'offline' },
+      skipFreshCache: true,
+    });
+    expect(await promise).toEqual({
+      ok: true,
+      value: {
+        data: ['cached'],
+        origin: 'stale-cache',
+        reason: 'offline',
+        savedAt: NOW - HOUR,
+      },
+    });
   });
 
   it('calls the API when the cache is stale, and saves the result', async () => {

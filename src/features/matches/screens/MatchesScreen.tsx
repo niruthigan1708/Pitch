@@ -1,5 +1,5 @@
 import React from 'react';
-import { SectionList, StyleSheet, View } from 'react-native';
+import { RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   failureMessage,
@@ -8,6 +8,8 @@ import {
 } from '../../../domain/catalog/fallback';
 import type { Match } from '../../../domain/matches/matches';
 import type { HomeStackScreenProps } from '../../../navigation/types';
+import { updatedAgo } from '../../../domain/catalog/updatedAgo';
+import { usePullToRefresh } from '../../../shared/hooks/usePullToRefresh';
 import { AppText } from '../../../shared/components/AppText';
 import { Notice } from '../../../shared/components/Notice';
 import { StatusView } from '../../../shared/components/StatusView';
@@ -24,6 +26,8 @@ const DATA_NOTE =
 export function MatchesScreen({ navigation }: HomeStackScreenProps<'Matches'>) {
   const theme = useTheme();
   const { upcoming, results, teamsById, query } = useMatches();
+  const refresh = usePullToRefresh(() => query.refetch());
+  const updatedAt = query.data?.updatedAt;
 
   const sections = [
     { title: 'UPCOMING', data: upcoming },
@@ -71,20 +75,32 @@ export function MatchesScreen({ navigation }: HomeStackScreenProps<'Matches'>) {
         sections={sections}
         keyExtractor={match => match.id}
         stickySectionHeadersEnabled={false}
+        refreshControl={<RefreshControl {...refresh} />}
         contentContainerStyle={[
           styles.content,
           { padding: theme.spacing.lg, gap: theme.spacing.sm },
         ]}
         ListHeaderComponent={
-          isFallbackOrigin(query.data?.origin) ? (
-            <Notice
-              tone="warning"
-              message={fallbackMessage(query.data?.reason)}
-              actionLabel={query.isFetching ? 'Retrying…' : 'Retry'}
-              actionDisabled={query.isFetching}
-              onAction={() => query.refetch()}
-            />
-          ) : undefined
+          <View style={{ gap: theme.spacing.sm }}>
+            {isFallbackOrigin(query.data?.origin) ? (
+              <Notice
+                tone="warning"
+                message={fallbackMessage(query.data?.reason)}
+                actionLabel={query.isFetching ? 'Retrying…' : 'Retry'}
+                actionDisabled={query.isFetching}
+                onAction={() => query.refetch()}
+              />
+            ) : null}
+            {updatedAt ? (
+              <AppText
+                variant="caption"
+                color={theme.colors.textMuted}
+                style={{ paddingHorizontal: theme.spacing.xs }}
+              >
+                {updatedAgo(updatedAt, Date.now())} · Pull down to refresh
+              </AppText>
+            ) : null}
+          </View>
         }
         renderSectionHeader={({ section }) => (
           <AppText

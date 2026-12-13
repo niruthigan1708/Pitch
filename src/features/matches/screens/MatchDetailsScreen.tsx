@@ -1,5 +1,14 @@
 import React, { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useAppSelector } from '../../../app/hooks';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { initialsCode, teamShortCode } from '../../../domain/catalog/teamCode';
 import type { CatalogItem, ItemKind } from '../../../domain/item';
@@ -8,13 +17,22 @@ import {
   matchStage,
   statusLabel,
   withDetails,
+  type Match,
 } from '../../../domain/matches/matches';
-import type { HomeStackScreenProps } from '../../../navigation/types';
+import { matchDiaryDraft } from '../../../domain/matches/teamForm';
+import { toIsoDay } from '../../../domain/diary/diaryDate';
+import { findFavourite } from '../../../domain/favourites/favourites';
+import type {
+  HomeStackParamList,
+  MatchDetailsParams,
+} from '../../../navigation/types';
+import { usePullToRefresh } from '../../../shared/hooks/usePullToRefresh';
 import {
   AppIcon,
   type FeatherIconName,
 } from '../../../shared/components/AppIcon';
 import { AppText } from '../../../shared/components/AppText';
+import { PrimaryButton } from '../../../shared/components/PrimaryButton';
 import {
   RemoteImage,
   WideRemoteImage,
@@ -26,7 +44,15 @@ import { useGetMatchDetailsQuery } from '../../discover/api/sportsDbApi';
 import { matchWhen } from '../components/MatchCard';
 import { useMatches } from '../useMatches';
 
-type Props = HomeStackScreenProps<'MatchDetails'>;
+/**
+ * Registered in the Home, Favourites and My XI stacks, which all have the
+ * Details and DiaryEntry routes, so it only depends on the route params.
+ */
+interface Props {
+  route: { params: MatchDetailsParams };
+}
+
+type MatchNavigation = NativeStackNavigationProp<HomeStackParamList>;
 
 const BADGE_SIZE = 56;
 const ART_ASPECT = 16 / 9;
@@ -39,11 +65,15 @@ type Fact = { icon: FeatherIconName; label: string; value: string };
  * list's data shows at once; the single-match lookup adds venue, city and
  * the day/night note when it arrives.
  */
-export function MatchDetailsScreen({ navigation, route }: Props) {
+export function MatchDetailsScreen({ route }: Props) {
   const theme = useTheme();
+  const navigation = useNavigation<MatchNavigation>();
   const { id } = route.params;
   const { upcoming, results, teamsById, query } = useMatches();
   const detail = useGetMatchDetailsQuery(id);
+  const refresh = usePullToRefresh(() =>
+    Promise.all([query.refetch(), detail.refetch()]),
+  );
 
   const listed = useMemo(
     () => [...upcoming, ...results].find(match => match.id === id),
@@ -99,6 +129,7 @@ export function MatchDetailsScreen({ navigation, route }: Props) {
       style={[styles.root, { backgroundColor: theme.colors.background }]}
     >
       <ScrollView
+        refreshControl={<RefreshControl {...refresh} />}
         contentContainerStyle={[
           styles.content,
           { padding: theme.spacing.lg, gap: theme.spacing.md },
@@ -269,11 +300,103 @@ export function MatchDetailsScreen({ navigation, route }: Props) {
           </View>
         ) : null}
 
+        <MatchDiaryCard
+          match={match}
+          teamsById={teamsById}
+          onWrite={(teamId, text) =>
+            navigation.navigate('DiaryEntry', {
+              id: teamId,
+              kind: 'team',
+              draft: { text, date: match.date },
+            })
+          }
+        />
+
         <AppText variant="caption" color={theme.colors.textMuted}>
           Scorecards and line-ups aren't available with TheSportsDB's free data.
         </AppText>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/**
+ * Diary entries belong to favourites, so a match is written up in a
+ * favourite team's diary. Only for matches that have happened: entries
+ * cannot be dated in the future.
+ */
+function MatchDiaryCard({
+  match,
+  teamsById,
+  onWrite,
+}: {
+  match: Match;
+  teamsById: ReadonlyMap<string, CatalogItem>;
+  onWrite: (teamId: string, draft: string) => void;
+}) {
+  const theme = useTheme();
+  const favourites = useAppSelector(state => state.favourites);
+  if (match.date > toIsoDay(Date.now())) {
+    return null;
+  }
+
+  const codeOf = (name: string, teamId?: string) => {
+    const team = teamId ? teamsById.get(teamId) : undefined;
+    return team ? teamShortCode(team) : initialsCode(name);
+  };
+  const codes = {
+    home: codeOf(match.homeTeam, match.homeTeamId),
+    away: codeOf(match.awayTeam, match.awayTeamId),
+  };
+  const sides = [
+    { teamId: match.homeTeamId, code: codes.home },
+    { teamId: match.awayTeamId, code: codes.away },
+  ];
+  const favouriteSides = sides.filter(
+    (side): side is { teamId: string; code: string } =>
+      !!side.teamId && !!findFavourite(favourites, 'team', side.teamId),
+  );
+  const draft = matchDiaryDraft(match, codes);
+
+  return (
+    <View
+      style={[
+        cardSurface(theme),
+        { padding: theme.spacing.lg, gap: theme.spacing.md },
+      ]}
+    >
+      <View style={[styles.row, { gap: theme.spacing.xs }]}>
+        <AppIcon name="book-open" size={14} color={theme.colors.textMuted} />
+        <AppText
+          variant="overline"
+          color={theme.colors.textMuted}
+          accessibilityRole="header"
+        >
+          DIARY
+        </AppText>
+      </View>
+      {favouriteSides.length > 0 ? (
+        <>
+          <AppText color={theme.colors.textSecondary}>
+            Write about this match. The score and result are filled in for you.
+          </AppText>
+          {favouriteSides.map(side => (
+            <PrimaryButton
+              key={side.teamId}
+              label={`Write in ${side.code}'s diary`}
+              icon="edit-3"
+              variant="outline"
+              onPress={() => onWrite(side.teamId, draft)}
+            />
+          ))}
+        </>
+      ) : (
+        <AppText color={theme.colors.textSecondary}>
+          Add {codes.home} or {codes.away} to your favourites to write about
+          this match in your diary.
+        </AppText>
+      )}
+    </View>
   );
 }
 
