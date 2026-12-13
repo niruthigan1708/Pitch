@@ -128,27 +128,25 @@ The app uses **Redux Toolkit** with **RTK Query**.
 
 ## Key decisions
 
-<!-- Write these in your own words. -->
-
 ### Why React Native CLI instead of Expo
 
-_To be written._
+The app relies on several native modules: MMKV (through Nitro Modules) for storage, Keychain for the session token, an image picker for the camera and gallery, and file-system access for diary photos. With the React Native CLI the `android/` and `ios/` projects are part of the repo, so these modules link directly and I can edit native config by hand. Release signing is one example: `android/app/build.gradle` signs with an upload key when one is configured. Expo can do most of this with development builds and config plugins, but that adds another layer between the code and the native project for little gain here.
 
 ### Why Redux Toolkit with RTK Query
 
-_To be written._
+The app has two kinds of state. Server data (players, teams, grounds, matches) needs caching, loading and error states, de-duplicated requests and lazy paging. RTK Query handles all of that, and its `queryFn` lets every endpoint run through the same API → cache → seed fallback and the rate gate. App state (auth, favourites, diary, My XI, theme) lives in small Redux slices. The rules for that state are pure functions in `src/domain`, so they are unit-tested without React. Keeping both in one store means one set of DevTools and one persistence path, and selectors can join them, for example diary entries with their favourites.
 
 ### Why MMKV for persistence and Keychain for the token
 
-_To be written._
+MMKV is a fast, synchronous key-value store. Saved slices can be read before the first render and passed to the store as `preloadedState`, so favourites, the diary and the XI appear immediately with no loading flash. A small persister writes a slice back whenever it changes, and each restored slice goes through a reviver that repairs or drops bad data from older versions. MMKV is not meant for secrets, so the auth token goes in Keychain (iOS Keychain / Android Keystore), which is encrypted by the OS. The token is never written to MMKV.
 
 ### How the diary twist was designed
 
-_To be written._
+The diary is attached to favourites: an entry belongs to one player, team or ground through a key such as `team:135793`. This gives every entry a clear subject and keeps it next to the item on the Details screen. It also creates one rule to handle: removing a favourite removes its entries and their photos, so the app asks for confirmation first. Photos are copied into the app's own storage and saved as relative paths, because the absolute folder path can change between installs on iOS. Replaced or deleted photos are cleaned up. Each entry has a date (today by default, never in the future) so it can describe a past match. Later the diary grew a searchable, filterable list, and a Match screen can start an entry with the score and result already filled in.
 
 ### Why an API, then cache, then seed fallback
 
-_To be written._
+TheSportsDB's free key is rate-limited and the app should still work offline, so every request follows the same order. A fresh cached copy is used first, to avoid needless calls. Next comes the API. If the API fails, the last cached copy is used however old it is. For players, teams and grounds, bundled seed data is the last resort, so those lists are never empty even on a first launch offline. Matches have no seed data and show an error with Retry instead. Each result records where it came from, and the screens show a notice with Retry when the data is saved rather than live. A client-side rate gate spaces requests out and pauses after a 429. Pull to refresh skips the fresh-cache step so the user can ask for live data. The order is a pure function with the clock, storage and network injected, so each path is covered by unit tests.
 
 ## Testing
 
